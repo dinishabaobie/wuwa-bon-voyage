@@ -5,7 +5,7 @@ export const TIMELINE_PHASES = [
   { id: 'huanglong', label: '瑝珑', range: 'VER 1.X' },
   { id: 'rinascita', label: '黎那汐塔', range: 'VER 2.X' },
   { id: 'lahairoy', label: '拉海洛', range: 'VER 3.0—3.4' },
-  { id: 'mengzhou', label: '梦州', range: 'VER 3.5—3.7' },
+  { id: 'mengzhou', label: '梦州', range: 'VER 3.5—3.8' },
 ]
 
 export const TIMELINE_EVENTS = [
@@ -152,7 +152,7 @@ export const TIMELINE_EVENTS = [
   },
   {
     id: 'v3-7', phase: 'mengzhou', version: '3.7', title: '镜锁妄世，心照红尘',
-    date: '2026.09.30', signal: '当前版本', analysisVer: '3.7',
+    date: '2026.09.30', signal: '玄方篇终章', analysisVer: '3.7',
     meta: [
       ['区域', '梦州 · 梦枢天罗（心相迷宫 · 六心域）'],
       ['共鸣者', '心 · 锁暝'],
@@ -160,5 +160,15 @@ export const TIMELINE_EVENTS = [
       ['记录', '奇谭「璇心如月寄尘情」· 朝月会'],
     ],
     summary: '漂泊者与锁暝坠入由记忆与梦境构成的梦枢天罗，在心相迷宫中重走玄方城两百年；首位以岁主身份登场的共鸣者「心」终于承认自己就是梦州的心，玄方篇以朝月会作结。',
+  },
+  {
+    id: 'v3-8', phase: 'mengzhou', version: '3.8', title: '旧梦凋零的百合',
+    date: '2026.11.12', signal: '当前版本',
+    meta: [
+      ['区域', '玄方地界 · 心之集域 · 灵魂列车'],
+      ['共鸣者', '莉莉'],
+      ['主线', '第四章 5 幕「予以明日的花束」'],
+    ],
+    summary: '漂泊者从玄方地界追查门扉异象，登上心之集域的灵魂列车，与调香师莉莉重探联邦城共鸣者战争的旧日记忆。',
   },
 ]

@@ -141,22 +141,43 @@ export function mountRelation(root, onBack) {
   }
   window.addEventListener('resize', onResize)
 
-  function center(card) {
+  function cardPosition(card) {
     const ir = binner.getBoundingClientRect()
     const r = card.getBoundingClientRect()
-    return { x: r.left - ir.left + r.width / 2, y: r.top - ir.top + r.height / 2 }
+    return {
+      x: r.left - ir.left + r.width / 2,
+      y: r.top - ir.top + r.height / 2,
+      right: r.right - ir.left,
+      top: r.top - ir.top,
+    }
   }
   function drawRelations(id) {
     lines.innerHTML = ''
     labels.innerHTML = ''
     const m = rel[id]; if (!m) return
-    const a = center(cardById[id])
+    const source = cardById[id]
+    const a = cardPosition(source)
+    const sameColumn = [...m.keys()]
+      .filter((oid) => cardById[oid]?.parentElement === source.parentElement)
+      .map((oid) => ({ oid, y: cardPosition(cardById[oid]).y }))
+      .sort((first, second) => Math.abs(first.y - a.y) - Math.abs(second.y - a.y))
+    const lanes = new Map(sameColumn.map(({ oid }, index) => [oid, index]))
+    const laneStep = Math.min(5, 17 / Math.max(1, lanes.size - 1))
+
     m.forEach((info, oid) => {
       const c = cardById[oid]; if (!c) return
-      const b = center(c)
+      const b = cardPosition(c)
+      const same = lanes.has(oid)
       const mx = (a.x + b.x) / 2
       const path = document.createElementNS(SVGNS, 'path')
-      path.setAttribute('d', `M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`)
+      if (same) {
+        const lane = lanes.get(oid)
+        const rail = a.right + 5 + lane * laneStep
+        const sourceY = a.y + (lane - (lanes.size - 1) / 2) * Math.min(4, 30 / lanes.size)
+        path.setAttribute('d', `M ${a.right} ${sourceY} H ${rail} V ${b.y} H ${b.right}`)
+      } else {
+        path.setAttribute('d', `M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`)
+      }
       path.setAttribute('fill', 'none')
       path.setAttribute('stroke', info.color)
       path.setAttribute('stroke-width', '2')
@@ -166,9 +187,10 @@ export function mountRelation(root, onBack) {
         const group = document.createElementNS(SVGNS, 'g')
         group.setAttribute('class', 'edge-label-group')
         const tx = document.createElementNS(SVGNS, 'text')
-        const ty = (a.y + b.y) / 2 - 4
-        tx.setAttribute('x', mx); tx.setAttribute('y', ty)
-        tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('class', 'edge-label')
+        const txX = same ? b.right - 9 : mx
+        const ty = same ? b.top - 8 : (a.y + b.y) / 2 - 4
+        tx.setAttribute('x', txX); tx.setAttribute('y', ty)
+        tx.setAttribute('text-anchor', same ? 'end' : 'middle'); tx.setAttribute('class', 'edge-label')
         tx.textContent = info.label
         group.appendChild(tx)
         labels.appendChild(group)
@@ -177,7 +199,7 @@ export function mountRelation(root, onBack) {
         const textWidth = tx.getComputedTextLength()
         const bg = document.createElementNS(SVGNS, 'rect')
         bg.setAttribute('class', 'edge-label-bg')
-        bg.setAttribute('x', mx - textWidth / 2 - 7)
+        bg.setAttribute('x', txX - (same ? textWidth : textWidth / 2) - 7)
         bg.setAttribute('y', ty - 14)
         bg.setAttribute('width', textWidth + 14)
         bg.setAttribute('height', 19)

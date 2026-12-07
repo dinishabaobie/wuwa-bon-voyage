@@ -28,7 +28,7 @@
       "width": 2560,
       "height": 1400,
       "color": "#51c3d2",
-      "label": "拉海洛 / 罗伊冰原 / 星炬学院（3.0–3.4 · 3.4赛博朋克联动）"
+      "label": "拉海洛 / 罗伊冰原 / 星炬学院（3.0–3.4）"
     },
     {
       "id": "group_1",
@@ -652,7 +652,7 @@
     {
       "id": "lucilla",
       "type": "text",
-      "text": "**洛瑟菈**\n星炬学院学院长\n拉海洛 / 星炬学院线",
+      "text": "**洛瑟菈**\n新联邦出身 · 星炬学院校长\n照顾暂住学院的莉莉\n五星共鸣者 · 冷凝 / 音感仪",
       "x": 6333,
       "y": 5874,
       "width": 250,
@@ -782,7 +782,7 @@
     {
       "id": "sigrika",
       "type": "text",
-      "text": "**西格莉卡**\n罗伊族少女；原秘日六席候补\n星炬学院助教；达妮娅友人",
+      "text": "**西格莉卡**\n星炬学院学生 · 罗伊符文共鸣者 · 志在成为昭日者\n与漂泊者调查学院暗面；达妮娅、莉莉的好友\n五星共鸣者 · 气动 / 臂铠",
       "x": 7384,
       "y": 5676,
       "width": 290,
@@ -1012,7 +1012,7 @@
     {
       "id": "jinhsi_ally",
       "type": "text",
-      "text": "**1.0–1.4 今州 → 1.3 黑海岸 → 1.4 乘霄山**\n→ 2.7 黎那汐塔 → 2.8 穗波市 → 3.0–3.4 拉海洛 → 3.5–3.7 梦州",
+      "text": "**1.0–1.4 今州 → 1.3 黑海岸 → 1.4 乘霄山**\n→ 2.7 黎那汐塔 → 2.8 穗波市 → 3.0–3.4 拉海洛 → 3.5–3.7 梦州 → 3.8 灵魂列车",
       "x": 11300,
       "y": 3418,
       "width": 380,
@@ -1162,7 +1162,7 @@
     {
       "id": "suoming",
       "type": "text",
-      "text": "**锁暝**\n谛天鉴掌剑\n心月狐残存频率的持有者 · 见证心的成长",
+      "text": "**锁暝**\n梦州州监 · 执掌谛天鉴\n创立禁锁十契，护佑故乡华亭\n五星共鸣者 · 导电 / 迅刀",
       "x": 9640,
       "y": 4910,
       "width": 260,
@@ -1172,7 +1172,7 @@
     {
       "id": "xin_dreamzhou",
       "type": "text",
-      "text": "**心**\n心月狐的分形 · 承载情感与责任\n代行岁主二百年，3.7 成为梦州岁主",
+      "text": "**心**\n心月狐的分形 · 承载情感与责任\n代行岁主二百年，3.7 成为梦州岁主\n五星共鸣者 · 导电 / 音感仪",
       "x": 9940,
       "y": 4910,
       "width": 260,
@@ -1208,6 +1208,116 @@
       "height": 100,
       "color": "#B71C1C",
       "text": "**溯心 · 天罗狐影**\n心月狐的理性与神性所化\n3.7 欲按使命销毁玄方城"
+    },
+    {
+      "id": "group_10",
+      "type": "group",
+      "x": 12400,
+      "y": 4500,
+      "width": 1030,
+      "height": 500,
+      "color": "3",
+      "label": "灵魂列车 / 心之集域（3.8）"
+    },
+    {
+      "id": "soul_train",
+      "type": "text",
+      "x": 12435,
+      "y": 4540,
+      "width": 300,
+      "height": 110,
+      "color": "#EF6C00",
+      "text": "**灵魂列车**\n原为运送战士的军用列车\n在心之集域中重现，载着等待安息的亡魂"
+    },
+    {
+      "id": "lily",
+      "type": "text",
+      "x": 12765,
+      "y": 4540,
+      "width": 300,
+      "height": 110,
+      "color": "#8E24AA",
+      "text": "**莉莉**\n新联邦调香师 · 曾在共鸣者战争中担任心理疗愈师\n梅塔的共鸣者\n暂住星炬学院时与西格莉卡成为好友，受到洛瑟菈照顾\n五星共鸣者 · 衍射 / 佩枪"
+    },
+    {
+      "id": "realm_of_heart",
+      "type": "text",
+      "x": 13095,
+      "y": 4540,
+      "width": 300,
+      "height": 110,
+      "color": "#EF6C00",
+      "text": "**心之集域**\n承载意识和想象的空间\n联邦城共鸣者战争的旧日战场在其中重现"
+    },
+    {
+      "id": "meta",
+      "type": "text",
+      "x": 12435,
+      "y": 4830,
+      "width": 300,
+      "height": 110,
+      "color": "#8E24AA",
+      "text": "**梅塔**\n自称心之集域深层「梦居」的主人"
+    },
+    {
+      "id": "group_11",
+      "type": "group",
+      "x": 12400,
+      "y": 2750,
+      "width": 1030,
+      "height": 230,
+      "color": "6",
+      "label": "夜之城 / 边缘幻梦（3.4 联动）"
+    },
+    {
+      "id": "night_city",
+      "type": "text",
+      "x": 12435,
+      "y": 2810,
+      "width": 300,
+      "height": 115,
+      "color": "#EF6C00",
+      "text": "**夜之城**\n3.4 联动任务「边缘幻梦」的舞台\n作为心之集域的联动场景登场"
+    },
+    {
+      "id": "lucy",
+      "type": "text",
+      "x": 12765,
+      "y": 2810,
+      "width": 300,
+      "height": 115,
+      "color": "#8E24AA",
+      "text": "**露西**\n「边缘幻梦」联动共鸣者\n五星 · 衍射 / 佩枪"
+    },
+    {
+      "id": "rebecca",
+      "type": "text",
+      "x": 13095,
+      "y": 2810,
+      "width": 300,
+      "height": 115,
+      "color": "#8E24AA",
+      "text": "**丽贝卡**\n「边缘幻梦」联动共鸣者\n五星 · 导电 / 佩枪"
+    },
+    {
+      "id": "dream_nexus",
+      "type": "text",
+      "x": 10020,
+      "y": 5080,
+      "width": 275,
+      "height": 100,
+      "color": "#EF6C00",
+      "text": "**梦枢天罗**\n又称万相神宫 · 玄方城控制中枢"
+    },
+    {
+      "id": "ditian",
+      "type": "text",
+      "x": 10330,
+      "y": 5080,
+      "width": 275,
+      "height": 100,
+      "color": "#2E7D32",
+      "text": "**谛天鉴**\n梦州机构 · 由州监锁暝执掌"
     }
   ],
   "edges": [
@@ -1643,15 +1753,6 @@
       "label": "伪装娜波摩 / 渗透学院"
     },
     {
-      "id": "edge_grand_sigrika_nivora",
-      "fromNode": "grand",
-      "fromSide": "bottom",
-      "toNode": "sigrika",
-      "toSide": "top",
-      "color": "#8E24AA",
-      "label": "伪装娜波摩 / 渗透学院"
-    },
-    {
       "id": "edge_threnodian_leviathan",
       "fromNode": "threnodian",
       "fromSide": "bottom",
@@ -1901,7 +2002,7 @@
       "toNode": "xin_dreamzhou",
       "toSide": "left",
       "color": "#00838F",
-      "label": "分形 · 托付情感与责任"
+      "label": "分形 · 承载情感与责任"
     },
     {
       "id": "e_fox_suxin",
@@ -1946,7 +2047,7 @@
       "toNode": "xin_dreamzhou",
       "toSide": "left",
       "color": "#53dfdd",
-      "label": "携约定与频率解开封锁"
+      "label": "以约定与频率解封"
     },
     {
       "id": "e_suoming_fox",
@@ -1974,6 +2075,213 @@
       "toSide": "left",
       "color": "#fb464c",
       "label": "二百年前危机 · 云渊之役"
+    },
+    {
+      "id": "e_38_rover_soul_train",
+      "fromNode": "rover",
+      "fromSide": "right",
+      "toNode": "soul_train",
+      "toSide": "left",
+      "color": "3",
+      "label": "3.8「予以明日的花束」· 登车探查"
+    },
+    {
+      "id": "e_38_rover_lily",
+      "fromNode": "rover",
+      "fromSide": "right",
+      "toNode": "lily",
+      "toSide": "left",
+      "color": "3",
+      "label": "在列车上相遇 · 一同探寻旧日战事"
+    },
+    {
+      "id": "e_38_dreamzhou_realm_of_heart",
+      "fromNode": "xuanfang",
+      "fromSide": "right",
+      "toNode": "realm_of_heart",
+      "toSide": "left",
+      "color": "3",
+      "label": "3.8 · 门扉异象"
+    },
+    {
+      "id": "e_38_realm_of_heart_soul_train",
+      "fromNode": "realm_of_heart",
+      "fromSide": "right",
+      "toNode": "soul_train",
+      "toSide": "left",
+      "color": "3",
+      "label": "集域重现军用列车"
+    },
+    {
+      "id": "e_38_lily_soul_train",
+      "fromNode": "lily",
+      "fromSide": "right",
+      "toNode": "soul_train",
+      "toSide": "left",
+      "color": "3",
+      "label": "在列车上安抚亡魂"
+    },
+    {
+      "id": "e_38_meta_realm_of_heart",
+      "fromNode": "meta",
+      "fromSide": "right",
+      "toNode": "realm_of_heart",
+      "toSide": "left",
+      "color": "3",
+      "label": "自称深层「梦居」的主人"
+    },
+    {
+      "id": "e_38_meta_lily",
+      "fromNode": "meta",
+      "fromSide": "right",
+      "toNode": "lily",
+      "toSide": "left",
+      "color": "3",
+      "label": "共鸣关系"
+    },
+    {
+      "id": "e_lily_sigrika",
+      "fromNode": "lily",
+      "fromSide": "right",
+      "toNode": "sigrika",
+      "toSide": "left",
+      "color": "3",
+      "label": "在星炬学院结识 · 好友"
+    },
+    {
+      "id": "e_lily_lucilla",
+      "fromNode": "lily",
+      "fromSide": "right",
+      "toNode": "lucilla",
+      "toSide": "left",
+      "color": "3",
+      "label": "暂住星炬学院时得到她照顾"
+    },
+    {
+      "id": "e_lily_startorch",
+      "fromNode": "lily",
+      "fromSide": "right",
+      "toNode": "startorch",
+      "toSide": "left",
+      "color": "3",
+      "label": "返回新联邦前曾暂住；学院确认其共鸣鉴定报告"
+    },
+    {
+      "id": "e_lily_newfed",
+      "fromNode": "lily",
+      "fromSide": "right",
+      "toNode": "newfed",
+      "toSide": "left",
+      "color": "3",
+      "label": "来自新联邦 · 战后经星炬学院返回"
+    },
+    {
+      "id": "e_rover_sigrika",
+      "fromNode": "rover",
+      "fromSide": "right",
+      "toNode": "sigrika",
+      "toSide": "left",
+      "color": "5",
+      "label": "3.2「影下不落的黄金」· 一同调查学院暗面"
+    },
+    {
+      "id": "e_sigrika_startorch",
+      "fromNode": "sigrika",
+      "fromSide": "right",
+      "toNode": "startorch",
+      "toSide": "left",
+      "color": "5",
+      "label": "就读星炬学院"
+    },
+    {
+      "id": "e_night_city_realm_of_heart",
+      "fromNode": "night_city",
+      "fromSide": "right",
+      "toNode": "realm_of_heart",
+      "toSide": "left",
+      "color": "6",
+      "label": "3.4 联动场景 · 心之集域中的夜之城"
+    },
+    {
+      "id": "e_lucy_night_city",
+      "fromNode": "lucy",
+      "fromSide": "right",
+      "toNode": "night_city",
+      "toSide": "left",
+      "color": "6",
+      "label": "「边缘幻梦」联动角色"
+    },
+    {
+      "id": "e_rebecca_night_city",
+      "fromNode": "rebecca",
+      "fromSide": "right",
+      "toNode": "night_city",
+      "toSide": "left",
+      "color": "6",
+      "label": "「边缘幻梦」联动角色"
+    },
+    {
+      "id": "e_dreamzhou_xin_dreamzhou",
+      "fromNode": "dreamzhou",
+      "fromSide": "right",
+      "toNode": "xin_dreamzhou",
+      "toSide": "left",
+      "color": "5",
+      "label": "现任岁主"
+    },
+    {
+      "id": "e_dreamzhou_xuanfang",
+      "fromNode": "dreamzhou",
+      "fromSide": "right",
+      "toNode": "xuanfang",
+      "toSide": "left",
+      "color": "5",
+      "label": "与今州交界"
+    },
+    {
+      "id": "e_xuanfang_xuanfang_city",
+      "fromNode": "xuanfang",
+      "fromSide": "right",
+      "toNode": "xuanfang_city",
+      "toSide": "left",
+      "color": "5",
+      "label": "玄方地界内的机关城"
+    },
+    {
+      "id": "e_xuanfang_city_dream_nexus",
+      "fromNode": "xuanfang_city",
+      "fromSide": "right",
+      "toNode": "dream_nexus",
+      "toSide": "left",
+      "color": "5",
+      "label": "控制中枢"
+    },
+    {
+      "id": "e_suoming_ditian",
+      "fromNode": "suoming",
+      "fromSide": "right",
+      "toNode": "ditian",
+      "toSide": "left",
+      "color": "5",
+      "label": "州监 · 执掌"
+    },
+    {
+      "id": "e_suoming_rover",
+      "fromNode": "suoming",
+      "fromSide": "right",
+      "toNode": "rover",
+      "toSide": "left",
+      "color": "5",
+      "label": "同探梦枢天罗"
+    },
+    {
+      "id": "e_savantae_dream_nexus",
+      "fromNode": "savantae",
+      "fromSide": "right",
+      "toNode": "dream_nexus",
+      "toSide": "left",
+      "color": "5",
+      "label": "与心重塑梦州景象"
     }
   ]
 }
