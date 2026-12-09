@@ -1,4 +1,4 @@
-import './view-chrome.css' // 返回按钮等通用外壳
+import './view-chrome.css'
 import './tide.css'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -6,8 +6,8 @@ import Lenis from 'lenis'
 import { TIMELINE_EVENTS, TIMELINE_PHASES } from './timeline.js'
 import { CHRONOLOGY_EVENTS, CHRONOLOGY_ERAS } from './chronology.js'
 
-// ── 推演档案数据：新增版本解析只需往这里加一条 ────────────────────
-// body = 接入语 + 推演结论 + 各章节 + 收束（不含 meta / 标题，由模板生成）
+// ── 推演档案数据：新增版本解析往这里加一条 ──
+// body = 接入语 + 推演结论 + 各章节 + 收束（meta / 标题由模板生成）
 const ENTRIES = [
   {
     ver: '3.1', name: '互相救赎', title: '赠与雪中的你', region: '拉海洛 · 罗伊冰原',
@@ -445,11 +445,10 @@ const ENTRIES = [
   },
 ]
 
-// ── 观潮 · 沉入星空 ───────────────────────────────────────────────
-// 整页是一次下潜：海面是现在，越往下越久远。航程纪年按地区分层（新 → 旧），过了第一次测试
-// 进入溯洄纪年的深海（现在 → 远古），海底是泰提斯的地底星空，深度推演是那里的星。
+// ── 观潮 · 沉入星空 ──
+// 整页是一次下潜：航程纪年按地区分层（新 → 旧），之后是溯洄纪年（现在 → 远古），海底是地底星空
 
-// 每层水：越深越暗；强调色取该地区 / 纪元自己的光。新地区还没登记时先用 FALLBACK_LOOK
+// 新地区还没登记时用 FALLBACK_LOOK
 const PHASE_LOOK = {
   mengzhou:  { water: '#0f3c46', accent: '#f2b766', latin: 'MENGZHOU' },
   lahairoy:  { water: '#1a2150', accent: '#b9b1ff', latin: 'LAHAIROY' },
@@ -477,7 +476,6 @@ const yearSpan = (events) => {
   return years.length > 1 ? `${years[0]} — ${years[years.length - 1]}` : years[0]
 }
 
-// 地区层的读数：版本范围、年份、这一层出现过的地名，全部从数据里算
 function phaseFacts(phase, events) {
   const first = events[0]
   const last = events[events.length - 1]
@@ -567,7 +565,6 @@ function eraHTML(era, i) {
     </section>`
 }
 
-// 星图位置（%）：从左到右排开，高低错落
 const starSpot = (i, n) => [Math.round(3 + i * 63 / Math.max(1, n - 1)), [58, 6, 46, 14][i % 4]]
 
 function descentHTML(phases, eras) {
@@ -617,7 +614,7 @@ function descentHTML(phases, eras) {
     </section>`
 }
 
-// 渲染进 root（root 同时是滚动容器：独立页的 #view-root，或首页的 .view-overlay）
+// root 同时是滚动容器：独立页的 #view-root，或首页的 .view-overlay
 export function mountTide(root, onBack) {
   gsap.registerPlugin(ScrollTrigger)
   if (!document.getElementById('tide-fonts')) {
@@ -665,7 +662,7 @@ export function mountTide(root, onBack) {
   const offsetIn = (el) => el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop
   root.querySelector('.back').addEventListener('click', (e) => { e.preventDefault(); onBack && onBack() })
 
-  // 滚动手感与首页一致：Lenis 接管 root 这个滚动容器，ScrollTrigger 跟着它更新
+  // Lenis 接管 root 这个滚动容器，ScrollTrigger 跟着它更新
   const lenis = reduce ? null : new Lenis({ wrapper: root, content: stage, duration: 1.35, smoothWheel: true })
   const tick = (time) => lenis.raf(time * 1000)
   if (lenis) {
@@ -678,7 +675,6 @@ export function mountTide(root, onBack) {
     else target.scrollIntoView()
   }
 
-  // 深度计：每个地区 / 纪元一格，点了直接潜过去
   const markSections = [...descent.querySelectorAll('[data-mark]')]
   marksEl.innerHTML = markSections.map((section, i) => `
     <li${section.hasAttribute('data-split') ? ' class="is-split"' : ''}>
@@ -690,7 +686,7 @@ export function mountTide(root, onBack) {
   })
   root.querySelector('.tide-to-surface').addEventListener('click', () => goTo(0, 2.4))
 
-  // 颜色流转（同首页）：某一层越过视口 55% 线时，水色和强调色用 1.1 秒缓缓换过去
+  // 层越过视口 55% 线时切换水色和强调色
   const hex = (value) => [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16))
   const toRGB = (value) => value.startsWith('#') ? hex(value) : value.match(/[\d.]+/g).slice(0, 3).map(Number)
   const firstLook = markSections[0].dataset
@@ -715,7 +711,7 @@ export function mountTide(root, onBack) {
     onToggle: (self) => { if (self.isActive && !reading) flowTo(section.dataset) },
   }))
 
-  // ── 海况画布：海面透光、海雪 / 深海生物光、海底星空 ──
+  // ── 海况画布 ──
   const canvas = root.querySelector('.tide-sea')
   const ctx = canvas.getContext('2d')
   let W = 0
@@ -736,7 +732,6 @@ export function mountTide(root, onBack) {
 
   function draw(t) {
     ctx.clearRect(0, 0, W, H)
-    // 海面透下来的光：头顶一团柔光，越往下越淡（不画成一道道光柱）
     if (sea.light > .01) {
       const glow = ctx.createRadialGradient(W * .5, -H * .3, 0, W * .5, -H * .3, H * 1.15)
       glow.addColorStop(0, `rgba(176,226,236,${.13 * sea.light})`)
@@ -775,7 +770,7 @@ export function mountTide(root, onBack) {
     }
   }
 
-  // ── 深度计游标、读数与海况：跟着滚动位置走 ──
+  // ── 深度计游标、读数与海况：跟随滚动 ──
   let marks = []
   let readings = []
   let deepTop = 0
@@ -790,7 +785,6 @@ export function mountTide(root, onBack) {
     deepTop = offsetIn(descent.querySelector('.tide-threshold'))
     abyssTop = offsetIn(descent.querySelector('.tide-abyss'))
     maxScroll = Math.max(1, root.scrollHeight - root.clientHeight)
-    // 星座连线跟着星星的实际位置画
     const box = descent.querySelector('.tide-constellation').getBoundingClientRect()
     descent.querySelector('.tide-constellation polyline').setAttribute('points', [...descent.querySelectorAll('.tide-star-core')].map((core) => {
       const r = core.getBoundingClientRect()
@@ -803,7 +797,6 @@ export function mountTide(root, onBack) {
   function update() {
     const y = root.scrollTop
     const vh = root.clientHeight
-    // 往下潜时海雪往上掠过
     const dy = (y - lastY) / vh
     lastY = y
     for (const mote of motes) {
@@ -814,7 +807,6 @@ export function mountTide(root, onBack) {
     if (reading || !marks.length) return
 
     const mid = y + vh * .55
-    // 游标在相邻两个刻度之间，按这一段的下潜进度移动
     let j = 0
     while (j < marks.length - 1 && marks[j + 1].top <= mid) j++
     const mark = marks[j]
@@ -828,7 +820,6 @@ export function mountTide(root, onBack) {
       })
       current = j
     }
-    // 读数只在经过具体版本 / 残响时出现，层名已经亮在刻度上
     let hit = null
     for (const r of readings) { if (r.top <= mid) hit = r; else break }
     readingEl.textContent = hit && hit.top >= mark.top ? hit.text : ''
@@ -885,8 +876,8 @@ export function mountTide(root, onBack) {
     triggers.forEach((trigger) => trigger.refresh())
   })
 
-  // ── 深度推演长文：从星、版本或残响打开；返回时回到原来的位置 ──
-  // 3.7「寻心」档案：月灯随阅读逐盏点亮（只亮灯，不藏字）
+  // ── 深度推演长文：返回时回到原来的位置 ──
+  // 3.7「寻心」档案：月灯随阅读逐盏点亮
   let lampIO = null
   function watchLamps() {
     if (lampIO) { lampIO.disconnect(); lampIO = null }
@@ -932,7 +923,6 @@ export function mountTide(root, onBack) {
       closeEntry()
     })
     triggers.forEach((trigger) => trigger.disable(false))
-    // 长文在星空里读：关掉海面的光，星星全亮
     Object.assign(sea, { light: 0, motes: .35, deep: 1, stars: 1 })
     flowTo(ABYSS_LOOK)
     lenis?.resize()

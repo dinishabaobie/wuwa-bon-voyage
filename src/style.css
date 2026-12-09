@@ -35,7 +35,7 @@ a, button { cursor: none; }
 /* ---------- 开场加载层：身份核验终端 ---------- */
 #loader {
   position: fixed; inset: 0; z-index: 100;
-  /* 锁定开场强调色为品牌蓝，不受全局章节色流转影响（刷新后也不会被上一屏染色） */
+  /* 锁定开场强调色，不受章节色流转影响（刷新后也不会被上一屏染色） */
   --accent: #8b9aff;
   background:
     radial-gradient(80% 80% at 30% 20%, rgba(20,28,60,.55), transparent 70%),
@@ -52,7 +52,6 @@ a, button { cursor: none; }
   mask-image: radial-gradient(120% 100% at 25% 30%, #000, transparent 75%);
   pointer-events: none;
 }
-/* 扫描线 */
 #loader::after {
   content: ''; position: absolute; left: 0; right: 0; height: 38vh;
   top: -38vh;
@@ -62,7 +61,6 @@ a, button { cursor: none; }
 }
 @keyframes boot-scan { to { top: 100%; } }
 
-/* 数据洪流：跑在代码后面，径向遮罩让中央文字区淡出、四周流动 */
 #data-rain {
   position: absolute; inset: 0; z-index: 0;
   width: 100%; height: 100%;
@@ -107,14 +105,12 @@ a, button { cursor: none; }
 }
 .boot-code code { font-family: inherit; }
 .boot-code .ln { display: block; white-space: pre-wrap; }
-/* 代码行下方紧跟的中文注释：可读、暗一档、略小 */
 .ln-note {
   font-family: var(--font-main);
   font-size: .82em; letter-spacing: .03em;
   color: color-mix(in srgb, var(--accent) 48%, #767f9e);
   text-shadow: none;
 }
-/* 逐行打字光标：跟在当前最后一行末尾 */
 .boot:not(.done) .boot-code .ln:last-child::after {
   content: '▌';
   font-family: var(--font-tech);
@@ -269,7 +265,6 @@ button:focus-visible,
 
 .ch-text { position: relative; }
 
-/* 档案页头：编号条 + 坐标（填充右栏顶部留白） */
 .ch-dossier { display: flex; align-items: center; gap: .9rem; margin-bottom: .7rem; }
 .dossier-code {
   font-family: var(--font-tech); font-size: .68rem; letter-spacing: .25em;
@@ -313,7 +308,6 @@ button:focus-visible,
   color: rgba(232,233,242,.62);
   max-width: 34em; margin-bottom: 1.6rem;
 }
-/* 3.4 文案：赛博朋克霓虹紫 */
 #v34 .ch-desc {
   color: #c77dff;
   text-shadow: 0 0 14px rgba(186, 85, 255, .4);
@@ -325,7 +319,6 @@ button:focus-visible,
 }
 .ch-cast b { color: var(--accent); font-weight: 400; }
 
-/* 区域状态徽标 + 状态说明 + 守岸人附注（泰提斯监测报告样式） */
 .ch-status {
   display: inline-flex; align-items: center; gap: .85rem;
   margin-bottom: .85rem;
@@ -411,7 +404,7 @@ button:focus-visible,
   order: 3;
   margin-top: -4vh;
   position: relative;
-  /* 预留盒高：宽图(2400×469)懒加载完成时不再撑高页面，避免滚到底部时布局抖动 */
+  /* 预留盒高：宽图懒加载完成时不再撑高页面，避免滚到底部时布局抖动 */
   aspect-ratio: 2400 / 469;
   overflow: hidden;
   clip-path: inset(0 100% 0 0);
@@ -431,21 +424,20 @@ button:focus-visible,
 .chapter:nth-child(even) .ch-figure { order: 1; }
 .chapter:nth-child(even) .ver-num { left: auto; right: -6vw; }
 
-/* figFull：标题整行在上；下方两栏＝左「区域状态」、右「守岸人附注+群像」（顶端对齐）；大图全幅在下 */
 .chapter--figfull .chapter-inner { display: block; }
-/* flex 两栏，顶端对齐；figfull-status 已不带 ch-text 类，不再被全局 order 规则干扰 */
+/* figfull-status 不带 ch-text 类，不受全局 order 规则影响 */
 .chapter--figfull .figfull-cols {
   display: flex;
   align-items: flex-start;
   gap: 5vw;
   margin-top: 1.4rem;
 }
-.chapter--figfull .figfull-status { flex: 0 1 52%; min-width: 0; } /* 区域状态在左 */
-.chapter--figfull .ch-aside { flex: 0 1 48%; min-width: 0; margin-top: 3.6rem; } /* 守岸人附注+群像在右，比左栏低约两行 */
+.chapter--figfull .figfull-status { flex: 0 1 52%; min-width: 0; }
+.chapter--figfull .ch-aside { flex: 0 1 48%; min-width: 0; margin-top: 3.6rem; }
 .chapter--figfull .ch-aside .ch-keeper { margin-top: 0; }
 .chapter--figfull .ch-figure {
   margin-top: 5vh;
-  aspect-ratio: 2560 / 1078; /* 与图片真实比例一致：object-fit 既不裁切也不留黑边 */
+  aspect-ratio: 2560 / 1078;   /* 与图片真实比例一致，object-fit 既不裁切也不留黑边 */
 }
 .chapter--figfull .ch-figure img { height: 100%; object-fit: contain; }
 #cyberpunk .ver-num {
@@ -459,7 +451,6 @@ button:focus-visible,
   min-height: 100vh;
   overflow: hidden;
 }
-/* 推演网格：自地底星空向上淡出 */
 #hero::before {
   content: '';
   position: absolute; inset: 0;
@@ -470,7 +461,6 @@ button:focus-visible,
   mask-image: radial-gradient(120% 90% at 18% 88%, #000 0%, transparent 70%);
   pointer-events: none;
 }
-/* 黑石上的一束推演辉光，自左下喷涌 */
 #hero::after {
   content: '';
   position: absolute; inset: 0;
@@ -479,15 +469,14 @@ button:focus-visible,
   pointer-events: none;
 }
 
-/* 守岸人立绘 · 首页左侧（图片已镜像） */
+/* 守岸人立绘（图片已镜像） */
 .hero-figure {
   position: absolute; left: 0; bottom: 0; z-index: 0;
   width: min(48vw, 640px); height: min(94vh, 900px);
   background: url('./assets/shorekeeper.png') left bottom / contain no-repeat;
   opacity: 0;
   pointer-events: none;
-  /* 顶部/右缘渐隐已烤入图片 alpha，无需 CSS 遮罩/滤镜；
-     独立合成层 → 滚动只移动图层、不重绘，避免掉帧 */
+  /* 渐隐已烤进图片 alpha；独立合成层，滚动只移动图层不重绘 */
   will-change: transform;
   transform: translateZ(0);
   backface-visibility: hidden;
@@ -504,7 +493,6 @@ button:focus-visible,
   gap: clamp(1.2rem, 3vh, 2rem);
 }
 
-/* 顶部栏：左品牌名 + 右模块导航 */
 .hero-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: 1.5rem;
@@ -542,7 +530,6 @@ button:focus-visible,
   70%, 100% { box-shadow: 0 0 0 9px transparent; }
 }
 
-/* 中部主标题：居中，单行 */
 .hero-core {
   position: relative;
   align-self: center;
@@ -550,7 +537,6 @@ button:focus-visible,
   margin: 0 auto;
   text-align: center;
 }
-/* 黑海岸黑花徽标：欢迎回家背后的金属大 logo */
 .hero-emblem {
   position: absolute; left: 50%; top: 45%;
   width: min(72vh, 700px); aspect-ratio: 1;
@@ -570,7 +556,6 @@ button:focus-visible,
   0%, 100% { opacity: .42; transform: translate(-50%, -50%) scale(1); }
   50%      { opacity: .54; transform: translate(-50%, -50%) scale(1.025); }
 }
-/* 文案浮于徽标之上 */
 .hero-eyebrow, .hero-title, .hero-en, .hero-lead { position: relative; z-index: 1; }
 
 .hero-eyebrow {
@@ -615,16 +600,14 @@ button:focus-visible,
   color: rgba(232,233,242,.56);
 }
 
-/* 底部：左状态条 + 右 SCROLL 提示 */
 .hero-foot {
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: clamp(1.5rem, 4vw, 3.5rem);
 }
-/* 顶部模块导航：紧凑横排 */
 .module-grid {
   display: flex;
   gap: clamp(1.1rem, 2.4vw, 2.2rem);
-  /* 模块入口专用强调色：更亮的青蓝，凸显"在线·可点击"，不影响 hero 整体主色 */
+  /* 模块入口专用强调色，不影响 hero 主色 */
   --accent: #4fd6e8;
 }
 .hero-module {
@@ -634,12 +617,10 @@ button:focus-visible,
   transition: opacity .5s ease, transform .5s ease;
 }
 .hero-module.is-online { opacity: 1; transform: translateY(0); }
-/* 常驻细底线：一眼看出是可点击入口 */
 .hero-module::before {
   content: ''; position: absolute; left: 0; bottom: -.4rem;
   width: 100%; height: 1px; background: rgba(232,233,242,.2);
 }
-/* 悬停点亮的辉光线 */
 .hero-module::after {
   content: ''; position: absolute; left: 0; bottom: -.4rem;
   width: 0; height: 1px; background: var(--accent);
@@ -652,7 +633,6 @@ button:focus-visible,
   letter-spacing: .14em;
   color: var(--accent);
   transition: color .35s ease, text-shadow .35s ease;
-  /* 错峰呼吸微光：提示"在线 · 可交互" */
   animation: module-glow 3.6s ease-in-out infinite;
 }
 .hero-module:nth-child(2) h2 { animation-delay: .6s; }
@@ -741,8 +721,7 @@ button:focus-visible,
 }
 
 /* ---------- 模块子页面：单页视图容器（SPA） ---------- */
-/* z-index 95：盖住颗粒(90)/时间轴/音乐(60) 等，但低于自定义光标(99)，
-   让主页光标浮在视图之上；transform 使内部 position:fixed 相对本容器定位。 */
+/* z-index 95：盖住颗粒(90)/时间轴/音乐(60)，低于自定义光标(99)；transform 使内部 position:fixed 相对本容器定位 */
 .view-overlay {
   position: fixed; inset: 0; z-index: 95;
   background: #05060f;
@@ -752,7 +731,7 @@ button:focus-visible,
   transition: opacity .35s ease;
 }
 .view-overlay.show { opacity: 1; }
-.view-overlay.is-closing { pointer-events: none; } /* 淡出时让点击穿透到首页 */
+.view-overlay.is-closing { pointer-events: none; }   /* 淡出时点击穿透到首页 */
 .view-overlay.prof-lock { overflow: hidden; }
 .view-loading,
 .view-load-error {
@@ -806,7 +785,7 @@ button:focus-visible,
 
 /* ---------- 移动端：版本章节折叠为单栏 ---------- */
 @media (max-width: 860px) {
-  #timeline { display: none; } /* 桌面右缘章节导航：小屏隐藏 */
+  #timeline { display: none; }
 
   .chapter { padding: 9vh 7vw; }
   .chapter-inner,
@@ -850,10 +829,8 @@ button:focus-visible,
   }
 }
 
-/* 黑海岸：全息颗粒地图 */
 .chapter-holo { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
-/* 泛光合成后画布是不透明的黑底：用 screen 混合让黑色透出页面背景（跟着章节配色流转），
-   上下边缘渐隐，和首屏、瑝珑自然衔接 */
+/* 泛光合成后画布是不透明黑底：screen 混合让页面背景透出来；上下边缘渐隐 */
 .chapter-holo .holo-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   mix-blend-mode: screen;

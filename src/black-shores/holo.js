@@ -1,6 +1,4 @@
-// 黑海岸章节：全息颗粒地图（移植自守岸人原型）
-// 预烘焙颗粒 + 只写深度的遮挡模型 + 海面颗粒 + 红色光柱。
-// 嵌在首页的一屏里：只在这一屏可见时渲染；滚轮留给页面滚动（不缩放），拖动旋转，双击回正。
+// 黑海岸全息颗粒地图：预烘焙颗粒 + 只写深度的遮挡模型（挡住背面的颗粒）
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
@@ -25,7 +23,6 @@ export function mountBlackShoresHolo(section) {
   status.textContent = '正在接收投影数据…'
   section.append(canvas, status)
 
-  // ---------- 渲染器 / 场景 ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75))
   renderer.setClearColor(0x000000, 0)
@@ -39,10 +36,10 @@ export function mountBlackShoresHolo(section) {
   controls.target.copy(HOME_TARGET)
   controls.enableDamping = true; controls.dampingFactor = 0.08
   controls.enablePan = false
-  controls.enableZoom = false              // 滚轮交给页面滚动
+  controls.enableZoom = false              // 滚轮留给页面滚动
   controls.maxPolarAngle = Math.PI * 0.47
   controls.autoRotate = !reduced; controls.autoRotateSpeed = 0.55
-  canvas.style.touchAction = 'pan-y'       // 手机上竖向滑动仍然滚页面
+  canvas.style.touchAction = 'pan-y'       // 手机竖滑仍然滚页面
   let idleTimer
   controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(idleTimer) })
   controls.addEventListener('end', () => { clearTimeout(idleTimer); if (!reduced) idleTimer = setTimeout(() => { controls.autoRotate = true }, 6000) })
@@ -51,7 +48,7 @@ export function mountBlackShoresHolo(section) {
   composer.addPass(new RenderPass(scene, camera))
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.45, 0.32)
   composer.addPass(bloom)
-  // 红色光柱单独一个场景，泛光之后再画
+  // 光柱在泛光之后单独画，不加光晕
   const beaconScene = new THREE.Scene()
   const beaconPass = new RenderPass(beaconScene, camera)
   beaconPass.clear = false
@@ -71,7 +68,6 @@ export function mountBlackShoresHolo(section) {
     uWaveO: { value: new THREE.Vector2() },
   }
 
-  // ---------- 遮挡材质：只写深度，挡住背面的颗粒 ----------
   const depthMat = new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -80,7 +76,6 @@ export function mountBlackShoresHolo(section) {
     polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8,
   })
 
-  // ---------- 往上飘的零散粒子 ----------
   const world = new THREE.Group(); scene.add(world)
   const RADIUS = 2.35, BASE_Y = -0.42, coneH = -BASE_Y + 0.02
   const N = reduced ? 300 : 1400
@@ -114,7 +109,6 @@ export function mountBlackShoresHolo(section) {
   particles.renderOrder = 4
   world.add(particles)
 
-  // ---------- 加载：预先算好的颗粒 + 遮挡模型 ----------
   let mapRoot = null, minY = 0, maxY = 1, beacon = null, beaconFired = false
   let loaded = false, revealStart = 0, visible = false
   async function loadBaked() {
@@ -168,14 +162,13 @@ export function mountBlackShoresHolo(section) {
     if (reduced) { beacon.start(true); beaconFired = true } else U.uReveal.value = minY - 0.05
     loaded = true
     status.classList.add('is-hidden')
-    if (visible) revealStart = performance.now()   // 已经在看这一屏：马上开始聚拢
+    if (visible) revealStart = performance.now()
   }
   loadBaked().catch((err) => {
     console.warn('黑海岸投影数据未载入', err)
     status.textContent = '投影数据未接入'
   })
 
-  // ---------- 尺寸 ----------
   function resize() {
     const w = section.clientWidth, h = section.clientHeight
     if (!w || !h) return
@@ -186,7 +179,7 @@ export function mountBlackShoresHolo(section) {
   }
   const ro = new ResizeObserver(resize); ro.observe(section); resize()
 
-  // ---------- 双击重播：镜头回正，颗粒重新从上方落下聚成地图，光柱重新射出 ----------
+  // 双击：镜头回正并重播进场
   let fly = null
   canvas.addEventListener('dblclick', () => {
     fly = { t0: performance.now(), p0: camera.position.clone(), t1: controls.target.clone() }
@@ -197,7 +190,6 @@ export function mountBlackShoresHolo(section) {
     revealStart = performance.now()
   })
 
-  // ---------- 点红光柱：光柱涌亮 + 红色波从柱子往外扫 ----------
   let waveT0 = 0, waveK = 0
   function beaconHit(x, y) {
     if (!beacon || !beaconFired) return false
@@ -217,7 +209,7 @@ export function mountBlackShoresHolo(section) {
     if (beaconHit(e.clientX, e.clientY) && !reduced) { waveT0 = performance.now(); waveK = 1; beacon?.surge(1) }
   })
 
-  // ---------- 主循环：只在这一屏可见、且没有模块浮层盖住时渲染 ----------
+  // 只在这一屏可见、且没被模块浮层盖住时渲染
   const host = section.closest('main')
   const clock = new THREE.Clock()
   function frame() {
@@ -248,7 +240,7 @@ export function mountBlackShoresHolo(section) {
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     if (visible) {
-      if (loaded && !revealStart) revealStart = performance.now()   // 第一次看到这一屏时再聚拢
+      if (loaded && !revealStart) revealStart = performance.now()   // 第一次看到时才播进场
       clock.getDelta()
       renderer.setAnimationLoop(frame)
     } else {

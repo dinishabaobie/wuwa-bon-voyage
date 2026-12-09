@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 import { TIMELINE_EVENTS, TIMELINE_PHASES } from './src/timeline.js'
 import { CHRONOLOGY_EVENTS, CHRONOLOGY_ERAS } from './src/chronology.js'
 
-// 期望条目数直接从数据源算出，加新版本内容后不用手改测试
+// 期望条目数从数据源算出，加新内容不用改测试
 const tideSource = readFileSync(new URL('./src/tide.js', import.meta.url), 'utf8')
 const ENTRY_VERS = [...tideSource.matchAll(/^    ver: '([^']+)'/gm)].map((m) => m[1])
 if (!ENTRY_VERS.length) throw new Error('verify.mjs: 没能从 src/tide.js 的 ENTRIES 里读到任何 ver（缩进或写法变了？）')
@@ -22,7 +22,7 @@ const EXPECTED = {
   chronology: CHRONOLOGY_EVENTS.length,
   deepLinks: CHRONOLOGY_EVENTS.filter((event) => ENTRY_VERS.includes(event.analysisVer)).length,
   present: CHRONOLOGY_EVENTS.filter((event) => event.era === 'present').length,
-  // 深度计：海面 + 每个有记录的地区 + 每个有残响的纪元 + 地底星空
+  // 深度计：海面 + 有记录的地区 + 有残响的纪元 + 地底星空
   depthMarks: 2
     + TIMELINE_PHASES.filter((phase) => TIMELINE_EVENTS.some((event) => event.phase === phase.id)).length
     + CHRONOLOGY_ERAS.filter((era) => CHRONOLOGY_EVENTS.some((event) => event.era === era.id)).length,

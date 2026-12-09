@@ -1,5 +1,4 @@
-// 独立访问子页面(.html)时的外壳：创建光标/音乐按钮的 DOM，逻辑走 shell.js 公共模块。
-// SPA 内打开视图时不走这里（DOM 已在 index.html 里，由主页统一管理）。
+// 独立访问子页面时的外壳：创建光标/音乐按钮 DOM（SPA 内这些 DOM 在 index.html）
 import { setupCursor, setupBGM } from './shell.js'
 
 const cursor = document.createElement('div')

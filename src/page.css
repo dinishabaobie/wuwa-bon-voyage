@@ -22,7 +22,7 @@ body {
 a, button { cursor: none; }
 #page { position: relative; min-height: 100vh; }
 
-/* 自定义黑海岸花形光标（子页面） */
+/* 子页面光标 */
 #cursor {
   position: fixed; left: 0; top: 0; z-index: 9999;
   width: 28px; height: 28px; margin: -14px 0 0 -14px;
@@ -36,7 +36,7 @@ a, button { cursor: none; }
 }
 #cursor.is-active { transform: scale(2.2); }
 
-/* 音乐开关（子页面） */
+/* 子页面音乐开关 */
 #bgm-toggle {
   position: fixed; right: 2.4rem; top: clamp(1.4rem, 4vh, 2.4rem); z-index: 60;
   display: flex; align-items: center; gap: .8rem;
@@ -51,4 +51,4 @@ a, button { cursor: none; }
 @keyframes bars { from { height: 3px; } to { height: 14px; } }
 .bgm-label { font-family: var(--font-main); font-size: 1.05rem; letter-spacing: .3em; opacity: .85; }
 
-/* .back / .sub* 由 view-chrome.css 提供，在各 mount 模块中引入 */
+/* .back / .sub* 由 view-chrome.css 提供 */

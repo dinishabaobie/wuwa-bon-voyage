@@ -1,10 +1,10 @@
 import { renderChisaki } from './chisaki.js'
 import { playMornyeIntro, warmMornyeIntro } from './mornye-intro.js'
-import './view-chrome.css' // 返回按钮等通用外壳
-import './observation.css'  // 监测墙样式
+import './view-chrome.css'
+import './observation.css'
 import gsap from 'gsap'
 
-/* 鸣潮属性体系 —— 六大属性 + 核心 */
+// 鸣潮属性：六大属性 + 核心
 const ELEMENTS = {
   冷凝: '#5ec5e8', 热熔: '#e8693f', 导电: '#a06be8',
   气动: '#4fd6a0', 衍射: '#e8c84f', 湮灭: '#d45a9a', 核心: '#5a6ee6',
@@ -31,7 +31,7 @@ const SUBJECTS = [
   { code: 'S-015', name: '清宵', element: '气动', accent: '#7ec8ff', photo: 'photos/qingxiao.jpg', tagline: '仙音寒芒镇云关', author: '鸣潮', fx: 'focus', href: '#', status: 'archived' },
 ]
 
-// ── 个人观测档案（点角色卡打开）。新增角色往这里加一条，key 为卡片 code ──
+// ── 个人观测档案：key 为卡片 code，新增角色往这里加一条 ──
 const PROFILES = {
   'S-002': {
     name: '千咲', full: '朽叶千咲', element: '湮灭', accent: '#d45a9a',
@@ -96,7 +96,7 @@ const PROFILES = {
     name: '守岸人', full: 'Shorekeeper', element: '核心', accent: '#5a6ee6',
     photo: 'photos/shorekeeper-butterfly.jpg', author: 'Alfa2ae',
     tagline: '守岸人，这个称呼就很好。它表示，某种因你而有的意义和决心。',
-    metamorph: true, // 专属 UI：系统→星海渐变（renderMetamorphProfile + .s001 主题）
+    metamorph: true,   // 专属 UI：系统→星海渐变
     body: `
       <p class="prof-access">// 接入泰提斯 · 自述档案 S-001<br/>记录者：守岸人。被记录者：守岸人。<br/>这一次，我记录的不是用途，而是存在。</p>
 
@@ -319,7 +319,7 @@ const PROFILES = {
   'S-005': {
     name: '爱弥斯', full: 'Aemis', element: '热熔', accent: '#e8693f',
     photo: 'photos/aemis.jpg', author: 'Akatsuki葉月',
-    signal: true, // 专属 UI：赠与雪中的你（明媚雪原信笺 · 光影随她的情绪明灭）
+    signal: true,   // 专属 UI：雪原信笺
     tagline: '把炽热藏进一个心形里，悄悄递给你。',
     body: `
       <p class="prof-access">// 接入泰提斯 · 观测档案 S-005<br/>守岸人在此。观测对象 S-005，爱弥斯。<br/>档案标识：五星共鸣者｜热熔｜迅刀。<br/>一个学会了感受的电子幽灵。完整因果推演，见〈观潮 · VER 3.1 互相救赎〉。</p>
@@ -364,7 +364,7 @@ const PROFILES = {
     name: '达妮娅', full: 'Denia', element: '热熔', accent: '#e8693f',
     photo: 'photos/dania-dream.jpg', author: '茶壶',
     tagline: '以热熔之名，献上最炽热的馈赠。',
-    dream: true, // 专属 UI：布景与幻灭（梦境星海舞台，读到威胁评级时梦被撕开一线）
+    dream: true,   // 专属 UI：梦境星海舞台
     body: `
       <p class="prof-access">// 接入泰提斯 · 观测档案 S-006<br/>守岸人在此。观测对象 S-006，达妮娅。<br/>档案标识：五星共鸣者｜热熔｜音感仪。<br/>星炬学院虚质科学部学生。……请注意：本则档案的威胁评级，与她的笑容并不相符。</p>
       <section>
@@ -404,7 +404,7 @@ const PROFILES = {
     name: '西格莉卡', full: 'Sigrika', element: '气动', accent: '#4fd6a0',
     photo: 'photos/sigrika.jpg', author: 'byx',
     tagline: '乘风而来，将星辉编入每一缕气流。',
-    sun: true, // 专属 UI：昭日 · 破晓（天色随滚动渐亮，逆风处乌云蔽日，终点晨光漫页）
+    sun: true,   // 专属 UI：破晓
     body: `
       <p class="prof-access">// 接入泰提斯 · 观测档案 S-007<br/>守岸人在此。观测对象 S-007，西格莉卡。<br/>档案标识：五星共鸣者｜气动｜臂铠。<br/>星炬学院学生，罗伊符文的共鸣者。为了成为合格的昭日者，她总是用尽全力。</p>
       <section>
@@ -443,7 +443,7 @@ const PROFILES = {
     name: '琳奈', full: 'Lynae', element: '衍射', accent: '#e8c84f',
     photo: 'photos/linnai.jpg', author: '禾策',
     tagline: '以光为笔，在世界的暗面涂下属于自己的色彩。',
-    wall: true, // 专属 UI：街头喷绘墙（renderWallDeco + .s008 主题）
+    wall: true,   // 专属 UI：街头喷绘墙
     body: `
       <p class="prof-access">// 接入泰提斯 · 观测档案 S-008<br/>守岸人在此。观测对象 S-008，琳奈。<br/>档案标识：五星共鸣者｜衍射｜佩枪。<br/>星炬学院预科学生。……身份核验，曾出现两条相互矛盾的记录；现在，其中一条已经由她亲手改写。</p>
       <section>
@@ -476,7 +476,7 @@ const PROFILES = {
     name: '菲比', full: 'Phoebe', element: '衍射', accent: '#e8c84f',
     photo: 'photos/phoebe.jpg', author: 'HA',
     tagline: '在洒满阳光的海岸，把一个秘密轻轻藏进光里。',
-    logbook: true, // 专属 UI：守塔手记（灯塔值守日志 + 光特性铭牌）
+    logbook: true,   // 专属 UI：守塔手记
     body: `
       <p class="prof-access">// 接入泰提斯 · 观测档案 S-009<br/>守岸人在此。观测对象 S-009，菲比。<br/>档案标识：五星共鸣者｜衍射｜音感仪。<br/>隐海修会的正式教士。优雅、友善、虔诚；比起宣讲信仰，她更习惯先把光送到需要的人手中。</p>
       <section>
@@ -535,7 +535,7 @@ const PROFILES = {
     name: '秧秧·玄翎', full: 'Yangyang · Xuanling', element: '湮灭', accent: '#d45a9a',
     photo: 'photos/yangyang-profile.jpg', author: '',
     tagline: '耳畔苍翎响远音',
-    // 双频率档案：气动 / 湮灭 两套主题与内容，浮层内拨频率开关切换
+    // 双频率档案：气动 / 湮灭两套主题与内容，浮层内切换
     dual: {
       aero:  { accent: '#4fd6a0', name: '秧秧', badge: '气动 · 最初的频率', tagline: '风起之处，即是归途' },
       havoc: { accent: '#d45a9a', name: '秧秧·玄翎', badge: '湮灭 · 当前频率', tagline: '耳畔苍翎响远音' },
@@ -587,7 +587,7 @@ const PROFILES = {
     name: '清宵', full: 'Qingxiao', element: '气动 · 迅刀', accent: '#8fd0ff',
     photo: 'photos/qingxiao.jpg', author: '鸣潮',
     tagline: '玄方城镇玄司骑，清宵。久居山中，偶尔下山。琴剑之外，仍有些旧事值得记下。',
-    // 七弦档案：章节文本随结构一起写在 renderQinSwordDossier 内
+    // 章节文本写在 renderQinSwordDossier 内
     qinSword: true,
     body: '',
   },
@@ -626,7 +626,7 @@ function cardHTML(s) {
     </article>`
 }
 
-// 把观测对象监测墙渲染进 root（root 同时是滚动容器）。onBack 为「返回」回调。
+// 渲染观测对象监测墙（root 同时是滚动容器）
 export function mountObservation(root, onBack) {
   root.innerHTML = `
     <a class="back" href="./index.html#home"><span aria-hidden="true">◂</span> 返回泰提斯终端</a>
@@ -672,7 +672,6 @@ export function mountObservation(root, onBack) {
       butterflyActive = true
       const rr = root.getBoundingClientRect()
       const cr = guardianCard.getBoundingClientRect()
-      // 转为 root 内容坐标（随滚动）
       const lx = cr.left - rr.left + root.scrollLeft + cr.width * 0.62 - 38
       const ly = cr.top - rr.top + root.scrollTop + cr.height * 0.10
       const bf = document.createElement('div')
@@ -693,17 +692,14 @@ export function mountObservation(root, onBack) {
     })
   }
 
-  // 空状态
   const emptyTip = document.createElement('p')
   emptyTip.className = 'wall-empty'
   emptyTip.textContent = '该属性暂无观测记录'
   grid.after(emptyTip)
 
-  // 计数
   root.querySelector('.count-archived').textContent = SUBJECTS.filter((s) => s.status === 'archived').length
   root.querySelector('.count-locked').textContent = SUBJECTS.filter((s) => s.status === 'locked').length
 
-  // 筛选
   const filters = ['全部', ...ELEMENT_ORDER]
   const filterBar = root.querySelector('.wall-filters')
   filterBar.innerHTML = filters.map((el, i) => {
@@ -722,7 +718,7 @@ export function mountObservation(root, onBack) {
       if (show) {
         shown++
         c.style.display = ''
-        // y:0 一并归位：尚未被入场 IO 揭示过的卡片仍停在 y:36，筛选显示时不能悬在半空
+        // y:0 一并归位：未被入场动画揭示过的卡片还停在 y:36，筛选显示时不能悬在半空
         gsap.fromTo(c, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'power2.out', overwrite: true })
       } else {
         gsap.set(c, { opacity: 0 })
@@ -747,20 +743,20 @@ export function mountObservation(root, onBack) {
   profEl.setAttribute('aria-modal', 'true')
   profEl.setAttribute('aria-hidden', 'true')
   profEl.setAttribute('aria-labelledby', 'profile-title')
-  // 挂到 body：避免被 .view-overlay 的 transform 困住导致 position:fixed 失效
+  // 挂到 body：否则被 .view-overlay 的 transform 困住，position:fixed 失效
   document.body.appendChild(profEl)
   const inertState = new Map()
   let profileTrigger = null
   let clearProfileTimer = null
-  // 打开档案时登记的撤销回调（监听、定时器、观察器、时间线）；关闭或重开时统一执行
+  // 打开档案时登记的撤销回调，关闭或重开时统一执行
   const profileCleanups = []
-  // 有开场遮罩动画的主题（S-007 破晓）会把初始焦点推迟到遮罩散去，避免焦点落在不可见的返回键上
+  // 有开场遮罩的主题（S-007）把初始焦点推迟到遮罩散去，避免落在不可见的返回键上
   let deferInitialFocus = false
   function resetProfileEl() {
     profileCleanups.splice(0).forEach((fn) => { try { fn() } catch { /* 句柄已失效则忽略 */ } })
     profEl.innerHTML = ''
     profEl.className = 'prof-overlay'
-    profEl.removeAttribute('style') // 内联 --accent / --p / --sXXX-* 一并清除
+    profEl.removeAttribute('style')   // 内联 --accent / --p / --sXXX-* 一并清除
     Object.keys(profEl.dataset).forEach((k) => delete profEl.dataset[k])
   }
   let rootOverflowBeforeProfile = root.style.overflow
@@ -775,7 +771,7 @@ export function mountObservation(root, onBack) {
     inertState.forEach((wasInert, child) => { child.inert = wasInert })
     inertState.clear()
   }
-  // ── S-010 专属：双频率档案（气动⇄湮灭） ──
+  // ── S-010：双频率档案 ──
   function renderDualProfile(d, code) {
     const wave = Array.from({ length: 42 }, () =>
       `<i style="--h:${18 + Math.floor(Math.random() * 82)}%;--d:${(Math.random() * 1.8).toFixed(2)}s"></i>`).join('')
@@ -838,7 +834,7 @@ export function mountObservation(root, onBack) {
     setFreq('aero', false)
   }
 
-  // ── S-001 专属：系统→星海渐变（滚动进度驱动，终端逐渐化为星空） ──
+  // ── S-001：系统→星海渐变（滚动进度驱动） ──
   let s001TypeTimer = null
   function s001OnScroll() {
     if (!profEl.classList.contains('s001')) return
@@ -889,7 +885,6 @@ export function mountObservation(root, onBack) {
         ${d.body}
         <p class="prof-end">观测档案 ${code} · 存在已确认　<b>// TETHYS</b></p>
       </div>`
-    // 开场自检打字机
     const bootLines = [
       '> TETHYS // SELF-OBSERVATION MODE',
       '> 记录者：守岸人',
@@ -907,7 +902,7 @@ export function mountObservation(root, onBack) {
       bootEl.textContent = full.slice(0, i)
       if (i >= full.length) clearInterval(s001TypeTimer)
     }, 34)
-    // 滚动进度 → --p，驱动网格溶解 / 星空浮现 / 暖色上涌
+    // 滚动进度 → --p
     profEl.addEventListener('scroll', s001OnScroll, { passive: true })
     profileCleanups.push(() => {
       profEl.removeEventListener('scroll', s001OnScroll)
@@ -917,7 +912,7 @@ export function mountObservation(root, onBack) {
     s001OnScroll()
   }
 
-  // ── S-008 专属：街头喷绘墙装饰层（喷漆斑、猫猫头、签名） ──
+  // ── S-008：街头喷绘墙装饰层 ──
   function renderWallDeco() {
     profEl.classList.add('s008')
     const colors = ['#35c8d8', '#f08c3a', '#e858a8', '#e8c84f', '#9a6be8']
@@ -939,7 +934,7 @@ export function mountObservation(root, onBack) {
       </div>`)
   }
 
-  // ── S-009 专属：守塔手记（灯塔值守日志、海况铭牌与光束扫描） ──
+  // ── S-009：守塔手记 ──
   function renderKeeperLogDeco() {
     profEl.classList.add('s009')
     profEl.insertAdjacentHTML('beforeend', `
@@ -968,7 +963,7 @@ export function mountObservation(root, onBack) {
       </div>`)
   }
 
-  // ── S-003 专属：隧者工程观测台（蓝图、神经接入与星轨） ──
+  // ── S-003：隧者工程观测台 ──
   function renderEngineeringDossier() {
     profEl.classList.add('s003')
     profEl.insertAdjacentHTML('beforeend', `
@@ -1000,7 +995,7 @@ export function mountObservation(root, onBack) {
     if (stateEl) stateEl.textContent = p < .34 ? 'CALIBRATING' : p < .78 ? 'SYNCHRONIZED' : 'STARBOUND'
   }
 
-  // ── S-004 专属：永不终止的安魂曲 ──
+  // ── S-004：永不终止的安魂曲 ──
   function renderRequiemDossier() {
     profEl.classList.add('s004')
     profEl.insertAdjacentHTML('beforeend', `
@@ -1024,10 +1019,9 @@ export function mountObservation(root, onBack) {
     }
   }
 
-  // ── S-005 专属：赠与雪中的你（明媚雪原信笺，光影随她的情绪明灭） ──
+  // ── S-005：赠与雪中的你 ──
   function renderSignalDossier() {
     profEl.classList.add('s005')
-    // 缓缓飘落的雪：落地即融，是她无声的告别。约三分之一是数据化的雪——她的雪，本来就是信号
     const glyphs = ['0', '1', '❄', '♥', '✦']
     const snow = Array.from({ length: 24 }, () => {
       const style = `--x:${Math.floor(Math.random() * 100)}%;--sw:${(Math.random() * 70 - 35).toFixed(0)}px;--t:${(9 + Math.random() * 12).toFixed(1)}s;--dl:${(-Math.random() * 20).toFixed(1)}s;--s:${(0.4 + Math.random() * 1.1).toFixed(2)}`
@@ -1037,7 +1031,6 @@ export function mountObservation(root, onBack) {
       }
       return `<span style="${style};--b:${Math.random() < .3 ? 2 : 0}px"></span>`
     }).join('')
-    // 左缘的上行信号流：她从网络深处，往上送出的讯息
     const stream = Array.from({ length: 12 }, () => {
       const ch = ['0', '1', '❄', '♥', '✦', '5', '2', '0'][Math.floor(Math.random() * 8)]
       return `<b style="--d:${(-Math.random() * 14).toFixed(1)}s;--t2:${(10 + Math.random() * 8).toFixed(1)}s;--o:${(0.16 + Math.random() * 0.2).toFixed(2)}">${ch}</b>`
@@ -1075,8 +1068,7 @@ export function mountObservation(root, onBack) {
       heartTimer = setTimeout(() => heart.classList.remove('is-given'), 2600)
     })
     profileCleanups.push(() => { if (heartTimer) clearTimeout(heartTimer) })
-    // 信笺解码入场：内容默认可见，观察器只在滚入视野时叠加一次粉蓝色散的接收动画，
-    // 因此即便观察器漏掉某段（快速滚动），也绝不会让内容永久隐形。减动态时完全跳过。
+    // 内容默认可见，观察器只在滚入时叠加一次接收动画；漏触发也不会让内容隐形。减动态时跳过
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -1094,7 +1086,6 @@ export function mountObservation(root, onBack) {
     const max = profEl.scrollHeight - profEl.clientHeight
     const p = Math.min(1, Math.max(0, profEl.scrollTop / (max || 1)))
     profEl.style.setProperty('--s005-p', String(p))
-    // 光与影，是她情绪的读数：裂痕与告别处光线沉下去，触碰时重新亮起
     const dim = p < .5 ? 0 : p < .72 ? (p - .5) / .22 : p < .88 ? 1 : Math.max(0, 1 - (p - .88) / .09)
     profEl.style.setProperty('--s005-dim', dim.toFixed(3))
     const phase = p < .14 ? '初遇' : p < .36 ? '长航' : p < .56 ? '心形' : p < .76 ? '裂痕' : p < .92 ? '告别' : '触碰'
@@ -1103,7 +1094,6 @@ export function mountObservation(root, onBack) {
       const phaseEl = profEl.querySelector('.s005-phase')
       if (phaseEl) phaseEl.textContent = phase
     }
-    // 纸飞机沿滚动自下而上航行：从没有选择的飞行，到人为选择的旅途
     const plane = profEl.querySelector('.s005-plane')
     if (plane) {
       const x = 5 + p * 80 + Math.sin(p * Math.PI * 3) * 4
@@ -1114,16 +1104,13 @@ export function mountObservation(root, onBack) {
     }
   }
 
-  // ── S-006 专属：布景与幻灭（梦境星海舞台，读到威胁评级时梦被撕开一线） ──
+  // ── S-006：布景与幻灭 ──
   function renderDreamStage() {
     profEl.classList.add('s006')
-    // 玻璃泡泡：从梦的底部缓缓上浮
     const bubbles = Array.from({ length: 14 }, () =>
       `<span style="--x:${Math.floor(Math.random() * 100)}%;--s:${(8 + Math.random() * 34).toFixed(0)}px;--t:${(12 + Math.random() * 14).toFixed(1)}s;--dl:${(-Math.random() * 24).toFixed(1)}s;--sw:${(Math.random() * 80 - 40).toFixed(0)}px"></span>`).join('')
-    // 星芒：定点闪烁
     const stars = Array.from({ length: 12 }, () =>
       `<b style="--x:${Math.floor(Math.random() * 98)}%;--y:${Math.floor(Math.random() * 96)}%;--tw:${(2 + Math.random() * 3.4).toFixed(1)}s;--dl:${(-Math.random() * 5).toFixed(1)}s;--sc:${(0.5 + Math.random() * 0.9).toFixed(2)}">✦</b>`).join('')
-    // 纸片小人：门后那串剪影，幻灭时会被点亮
     const doll = '<svg viewBox="0 0 12 14"><path d="M6 .4 a2.4 2.4 0 1 0 .01 4.8 a2.4 2.4 0 1 0 -.01 -4.8 M6 5.2 L2.2 8 L.6 12.6 L2.4 13.4 L4 9.6 L4.4 13.6 L7.6 13.6 L8 9.6 L9.6 13.4 L11.4 12.6 L9.8 8 Z"/></svg>'
     const garland = (n) => Array.from({ length: n }, () => `<i>${doll}</i>`).join('')
     profEl.insertAdjacentHTML('beforeend', `
@@ -1149,7 +1136,6 @@ export function mountObservation(root, onBack) {
     if (!profEl.classList.contains('s006')) return
     const max = profEl.scrollHeight - profEl.clientHeight
     const p = Math.min(1, Math.max(0, profEl.scrollTop / (max || 1)))
-    // 幻灭潮：读到海啸级威胁时，梦被撕开一线，随后重新合拢
     const surge = p < .42 ? 0 : p < .54 ? (p - .42) / .12 : p < .68 ? 1 : p < .8 ? 1 - (p - .68) / .12 : 0
     profEl.style.setProperty('--s006-surge', surge.toFixed(3))
     const phase = p < .16 ? '入梦' : p < .42 ? '布景' : p < .72 ? '幻灭' : p < .9 ? '双生' : '归眠'
@@ -1160,7 +1146,7 @@ export function mountObservation(root, onBack) {
     }
   }
 
-  // ── S-007 专属：昭日 · 破晓（开场日出，天色随滚动渐亮，逆风处乌云蔽日） ──
+  // ── S-007：昭日 · 破晓 ──
   const s007Leaf = '<svg viewBox="0 0 20 20"><path d="M2 18 C2 8 10 2 18 2 C18 12 10 18 2 18 Z" /><path d="M2 18 C8 12 12 8 18 2" class="vein" /></svg>'
   function s007Gust(count) {
     const deco = profEl.querySelector('.s007-deco')
@@ -1179,11 +1165,9 @@ export function mountObservation(root, onBack) {
   }
   function renderSunriseDossier() {
     profEl.classList.add('s007')
-    // 天空中悬浮的罗伊符文：解译段会一起亮起
     const runes = ['ᚹ', 'ᛊ', 'ᛉ', 'ᛗ', 'ᛟ', 'ᚱ', 'ᛖ', 'ᛚ', 'ᛃ', 'ᚨ']
     const runeEls = runes.map((r) =>
       `<u class="r" style="--x:${4 + Math.floor(Math.random() * 92)}%;--y:${6 + Math.floor(Math.random() * 80)}%;--t:${(5 + Math.random() * 6).toFixed(1)}s;--dl:${(-Math.random() * 8).toFixed(1)}s;--sc:${(0.7 + Math.random() * 0.9).toFixed(2)}">${r}</u>`).join('')
-    // 乘风的叶
     const leaves = Array.from({ length: 7 }, () =>
       `<span class="lf" style="--y:${8 + Math.floor(Math.random() * 76)}%;--t:${(14 + Math.random() * 12).toFixed(1)}s;--dl:${(-Math.random() * 24).toFixed(1)}s;--s:${(0.6 + Math.random() * 1).toFixed(2)};--bob:${(Math.random() * 120 - 60).toFixed(0)}px">${s007Leaf}</span>`).join('')
     profEl.insertAdjacentHTML('beforeend', `
@@ -1209,10 +1193,10 @@ export function mountObservation(root, onBack) {
         <i class="horizon"></i><b class="crest"></b><span class="rays"></span><em class="flare"></em>
       </div>`)
     profEl.querySelector('.s007-dial').addEventListener('click', () => s007Gust(8))
-    // 开场破晓：暗 → 地平线亮起 → 日冕破出 → 金光一闪，黎明显现（减动态用户跳过整段，直接见到黎明）
+    // 开场破晓遮罩（减动态时跳过）
     const intro = profEl.querySelector('.s007-intro')
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { intro.remove(); return }
-    // 遮罩期间不让焦点停在被盖住的返回键上；散去后再交还焦点
+    // 遮罩期间不让焦点停在被盖住的返回键上，散去后再交还
     deferInitialFocus = true
     const hero = profEl.querySelector('.prof-hero')
     const tl = gsap.timeline({ onComplete: () => { intro.remove(); profEl.querySelector('.prof-back')?.focus() } })
@@ -1231,7 +1215,6 @@ export function mountObservation(root, onBack) {
     const max = profEl.scrollHeight - profEl.clientHeight
     const p = Math.min(1, Math.max(0, profEl.scrollTop / (max || 1)))
     profEl.style.setProperty('--s007-p', String(p))
-    // 逆风：全力之下的段落，乌云压过来遮住太阳；读过后破云
     const veil = p < .56 ? 0 : p < .64 ? (p - .56) / .08 : p < .72 ? 1 : p < .8 ? 1 - (p - .72) / .08 : 0
     profEl.style.setProperty('--s007-veil', veil.toFixed(3))
     const phase = p < .14 ? '拂晓' : p < .36 ? '承光' : p < .56 ? '解译' : p < .76 ? '逆风' : p < .92 ? '破云' : '昭日'
@@ -1240,7 +1223,6 @@ export function mountObservation(root, onBack) {
       const phaseEl = profEl.querySelector('.s007-phase')
       if (phaseEl) phaseEl.textContent = phase
     }
-    // 日晷：太阳圆点沿地平弧爬升
     const dot = profEl.querySelector('.s007-dial .dot')
     if (dot) {
       const ang = Math.PI - p * (Math.PI / 2)
@@ -1266,9 +1248,8 @@ export function mountObservation(root, onBack) {
     if (visEl) visEl.textContent = p > .22 && p < .55 ? '受限' : p >= .55 && p < .8 ? '恢复' : '良好'
   }
 
-  // ── S-015 专属：七弦档案 ──
-  // 整份档案以七弦分章：「弦」章独立琴区可拨，「剑」章飞剑随指针而动、点按万剑归一，
-  // 「魔」章指针掠过立绘显出心魔，「众」章万剑来朝，「夜」章灯下夜话。底部七徽即章节进度。
+  // ── S-015：七弦档案 ──
+  // 按七章分节：弦（琴区可拨）/ 剑（飞剑随指针）/ 魔 / 众 / 夜；底部七徽即章节进度
   const QX_CHAPTERS = [
     { id: 'qi', hui: '启', mode: 'drift' },
     { id: 'ming', hui: '名', mode: 'rest' },
@@ -1281,19 +1262,18 @@ export function mountObservation(root, onBack) {
   let qxSwords = null
   let qxChapterEls = []
 
-  // 飞剑场：一块固定在视口上的 canvas，画一群细长的剑。按章节切换行为——
-  // drift 随风缓行 / rest 稀疏静读 / will 随指针聚散 / ember 心魔下沉 / array 让位给侧视布阵场景 / fade 收剑
+  // 飞剑场：固定在视口上的 canvas，按章节切换行为 drift / rest / will / ember / array / fade
   function createSwordField(canvas, { reduce, coarse }) {
     const ctx = canvas.getContext('2d')
     const N = coarse ? 110 : 300
     const ICE = '150,212,255', EMBER = '222,104,128'
-    const ALPHA = { drift: .34, rest: .16, will: 1, ember: .22, array: 0, fade: 0 } // array：剑群让位给布阵场景
+    const ALPHA = { drift: .34, rest: .16, will: 1, ember: .22, array: 0, fade: 0 }   // array：剑群让位给布阵场景
     let W = 1, H = 1, dpr = 1, mode = 'drift', alpha = 0, targetAlpha = ALPHA.drift
     let t = 0, quiet = 0, last = performance.now(), raf = 0, running = true
     const pointer = { x: 0, y: 0, active: false }
     const rnd = (a, b) => a + Math.random() * (b - a)
     const swords = []
-    // 一柄散剑的初始状态：随机位置、朝右上缓行；ox/oy/eager 让「随心」时各剑绕指针成云而不挤成一点
+    // ox/oy/eager 让各剑绕指针成云而不挤成一点
     function fresh(s) {
       const a = rnd(-Math.PI * .34, -Math.PI * .1), sp = rnd(10, 26)
       Object.assign(s, {
@@ -1317,7 +1297,7 @@ export function mountObservation(root, onBack) {
       buildArray()
     }
 
-    // ── 云琅贴图：按实物照片在离屏画布上精绘一柄（剑尖朝 +x），再做多级缩略供各尺寸取用 ──
+    // ── 云琅贴图：离屏画布精绘一柄（剑尖朝 +x），再做多级缩略 ──
     // 全长 SL=1024：剑首 0–80 · 剑柄 80–318 · 剑格 318–390 · 刃身 390–1024；剑心（t=0）在 x=461
     const SL = 1024, SPAD = 24, SH = 200, SCY = 100, SANCHOR = 461
     function makeSwordSprite(tint) {
@@ -1328,23 +1308,19 @@ export function mountObservation(root, onBack) {
       const guardEdge = ember ? '#8a2340' : '#b7c6d0'
       const core = ember ? '#ff7390' : '#62ff9e', coreGlow = ember ? '255,115,144' : '98,255,158'
       const bladePath = () => { g.beginPath(); g.moveTo(390, SCY - 16); g.lineTo(896, SCY - 16); g.lineTo(SL, SCY); g.lineTo(896, SCY + 16); g.lineTo(390, SCY + 16); g.closePath() }
-      // 剑光：整片刃身背后一层冷光
       g.save(); g.shadowColor = 'rgba(140,210,255,.95)'; g.shadowBlur = 26; g.fillStyle = 'rgba(160,215,255,.5)'; bladePath(); g.fill(); g.restore()
-      // 刃身：冰蓝渐变，刃口偏白，脊线高光
       const bg = g.createLinearGradient(0, SCY - 16, 0, SCY + 16)
       bg.addColorStop(0, '#e2eff6'); bg.addColorStop(.42, '#a6cbde'); bg.addColorStop(.58, '#b7d6e6'); bg.addColorStop(1, '#e2eff6')
       g.fillStyle = bg; bladePath(); g.fill()
       g.strokeStyle = 'rgba(236,246,251,.95)'; g.lineWidth = 1.6; bladePath(); g.stroke()
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(478, SCY); g.lineTo(986, SCY); g.stroke()
       g.strokeStyle = 'rgba(120,160,185,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(478, SCY - 7); g.lineTo(880, SCY - 7); g.moveTo(478, SCY + 7); g.lineTo(880, SCY + 7); g.stroke()
-      // 近格纹饰：白底、金云、一点蓝
       g.fillStyle = '#eef3f6'; g.beginPath(); g.roundRect(388, SCY - 19, 86, 38, 8); g.fill()
       g.strokeStyle = '#c9d4dc'; g.lineWidth = 1; g.stroke()
       g.strokeStyle = '#c99f4e'; g.lineWidth = 2.6; g.lineCap = 'round'
       g.beginPath(); g.moveTo(398, SCY - 9); g.bezierCurveTo(414, SCY - 22, 428, SCY + 4, 446, SCY - 8); g.bezierCurveTo(456, SCY - 14, 462, SCY - 4, 468, SCY - 10); g.stroke()
       g.beginPath(); g.moveTo(400, SCY + 10); g.bezierCurveTo(418, SCY + 20, 430, SCY - 2, 450, SCY + 9); g.bezierCurveTo(458, SCY + 13, 464, SCY + 6, 470, SCY + 11); g.stroke()
       g.fillStyle = '#3aa9e6'; g.beginPath(); g.arc(432, SCY, 3.2, 0, Math.PI * 2); g.fill()
-      // 剑柄：蓝光透芯 + 黑色藤纹缠绕 + 两端金属护环
       g.save(); g.shadowColor = 'rgba(60,200,255,.95)'; g.shadowBlur = 18
       const hg = g.createLinearGradient(0, SCY - 10, 0, SCY + 10)
       hg.addColorStop(0, '#2a9be0'); hg.addColorStop(.5, '#8fe6ff'); hg.addColorStop(1, '#2a9be0')
@@ -1365,13 +1341,11 @@ export function mountObservation(root, onBack) {
         g.fillStyle = '#1b2732'; g.fillRect(x0, SCY - 13, w0, 26)
         g.strokeStyle = '#63768a'; g.lineWidth = 1.2; g.strokeRect(x0 + .5, SCY - 12.5, w0 - 1, 25)
       }
-      // 剑首：暗金属锥 + 护环 + 蓝珠
       g.fillStyle = '#243040'; g.beginPath(); g.moveTo(74, SCY - 12); g.lineTo(44, SCY - 7); g.lineTo(44, SCY + 7); g.lineTo(74, SCY + 12); g.closePath(); g.fill()
       g.strokeStyle = '#6b7f92'; g.lineWidth = 1.2; g.stroke()
       g.strokeStyle = '#3b4a58'; g.lineWidth = 5; g.beginPath(); g.arc(24, SCY, 15, 0, Math.PI * 2); g.stroke()
       g.strokeStyle = '#8093a3'; g.lineWidth = 1; g.beginPath(); g.arc(24, SCY, 18, 0, Math.PI * 2); g.stroke()
       g.save(); g.shadowColor = 'rgba(80,190,255,.95)'; g.shadowBlur = 10; g.fillStyle = '#4fc6ff'; g.beginPath(); g.arc(24, SCY, 5.5, 0, Math.PI * 2); g.fill(); g.restore()
-      // 剑格：云形（几团圆相叠 + 向刃一侧的云头）、描边、金色螺旋纹
       const cloud = () => {
         g.beginPath()
         g.arc(352, SCY, 34, 0, Math.PI * 2)
@@ -1386,7 +1360,6 @@ export function mountObservation(root, onBack) {
       g.beginPath()
       for (let a = 0; a <= Math.PI * 4; a += .15) { const r = 2.5 + a * 2.2, x = 350 + Math.cos(a) * r, y = SCY - 4 + Math.sin(a) * r; a === 0 ? g.moveTo(x, y) : g.lineTo(x, y) }
       g.stroke()
-      // 格心碧光：从剑格下侧透出来的一团绿
       const gl = g.createRadialGradient(374, SCY + 22, 2, 374, SCY + 22, 40)
       gl.addColorStop(0, `rgba(${coreGlow},1)`); gl.addColorStop(.35, `rgba(${coreGlow},.75)`); gl.addColorStop(1, `rgba(${coreGlow},0)`)
       g.fillStyle = gl; g.beginPath(); g.arc(374, SCY + 22, 40, 0, Math.PI * 2); g.fill()
@@ -1403,8 +1376,8 @@ export function mountObservation(root, onBack) {
       return levels
     }
     const SPRITES = { [ICE]: makeSwordSprite(ICE), [EMBER]: makeSwordSprite(EMBER) }
-    // ── 巨剑贴图：清宵那柄巨剑的实物图去黑底、压成暗钢蓝、转成剑尖朝 +x（public/photos/qingxiao-giant-sword.png）──
-    // 贴图里剑身正好横跨 SL，两侧各留 GPAD；GCY 是刃身中轴在贴图中的高度。异步载入，载入前不画巨剑
+    // ── 巨剑贴图（public/photos/qingxiao-giant-sword.png，剑尖朝 +x）──
+    // 剑身横跨 SL，两侧各留 GPAD；GCY 是刃身中轴高度。异步载入，载入前不画巨剑
     const GPAD = 170, GH = 186, GCY = 86
     let GIANT_SPRITE = null
     {
@@ -1422,12 +1395,11 @@ export function mountObservation(root, onBack) {
       }
       img.src = 'photos/qingxiao-giant-sword.png'
     }
-    // ── 众 · 借剑阵：镜头在阵内——低机位站在外环边上望向阵心 ──
-    // 阵心一点白光瞬间爆开，炸成九层剑环；随后三柄巨剑自天而降，悬停片刻，一齐沉入地底消失。
+    // ── 众 · 借剑阵：低机位站在外环边上望向阵心 ──
     // 世界坐标：x 左右、y 向上（0 为地面）、z 纵深；相机在原点、高 CAM_H；阵眼在 (0,0,ZC)
     const ARR = { GIANT: 2.4, PLUNGE: 8.2, FADE: 11.2, END: 12.5 }
     const ZC = 1150, EYE_H = 300, HORIZ = .66, NEAR = 140
-    // 九层穹顶剑环。只收紧层与层的距离，不增加单层剑数；相邻层从半个剑位起排，避免沿半径对齐成直线。
+    // 九层剑环：相邻层从半个剑位起排，避免沿半径对齐成直线
     const LAYERS = [
       { r: 1360, h: 618, len: 42, n: 479 },
       { r: 1260, h: 656, len: 40, n: 440 },
@@ -1439,7 +1411,6 @@ export function mountObservation(root, onBack) {
       { r: 660, h: 884, len: 28, n: 222 },
       { r: 560, h: 922, len: 26, n: 168 },
     ]
-    // 三柄巨剑按纵深拉开：近、中、远，投影尺寸自然形成前后层次。
     const GIANTS = [[-131, 470, 1100, 390], [38, 1350, 1050, 435], [514, 1950, 1000, 465]]
     let arrT = 0, arrOn = 0, flash = 0, arrDt = .016
     const prevTipY = []
@@ -1449,12 +1420,12 @@ export function mountObservation(root, onBack) {
     const easeOutQuart = (p) => 1 - Math.pow(1 - p, 4)
     const easeOutExpo = (p) => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p)
     const easeInOut = (p) => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
-    // 摄影机固定不动：不推拉、不俯仰、不升降。阵法自己演，镜头只是那扇窗
+    // 摄影机固定不动
     const CAM_F = 1.22, CAM_PITCH = 4, CAM_H = 210
     const camF = CAM_F, camH = CAM_H
     let horizonY = H * HORIZ + CAM_PITCH * 13
     const proj = (x, y, z) => { const s = H * camF / z; return [W * .5 + x * s, horizonY + (camH - y) * s, s] }
-    // 空气透视：越远越淡；背光（阵心之后）的剑更亮，面光的压成剪影
+    // 空气透视：越远越淡；背光的剑更亮，面光的压成剪影
     const depthLit = (z) => (1 - clamp01((z - NEAR) / 3400) * .72) * (z > ZC ? 1.22 : .74)
     function buildArray() {
       field.length = 0; STRAND.length = 0
@@ -1463,16 +1434,15 @@ export function mountObservation(root, onBack) {
         const n = Math.max(1, Math.round(L.n / dense))
         for (let i = 0; i < n; i++) {
           const a0 = Math.PI * 2 * (i + (k % 2) * .5) / n
-          // 巨剑出现后，小剑各自投奔方位最近的那柄巨剑，在它身边占一个螺旋流位
+          // 巨剑出现后，小剑投奔方位最近的那柄，占一个螺旋流位
           let gi = 0, best = 9
           GIANTS.forEach(([gx, gz], j) => { const ga = Math.atan2(gz - ZC, gx), d = Math.abs(Math.atan2(Math.sin(a0 - ga), Math.cos(a0 - ga))); if (d < best) { best = d; gi = j } })
           field.push({ k, a0, w: .7 + Math.random() * .3, phase: rnd(0, Math.PI * 2), bend: rnd(.65, 1.35), gi, delay: Math.random() * 1.4,
             stiff: 105 + Math.random() * 85, px: 0, py: EYE_H, pz: ZC, vx: 0, vy: 0, vz: 0 })
         }
       })
-      // 把每柄巨剑名下的小剑分成若干「股」：同一股角度半径固定、沿剑身首尾相衔均匀排开，
-      // 看上去就是一条条由小剑串成、顺剑面淌下去的光线，而不是一团环绕的剑云
-      const STRANDS = 14, LANES = 3 // 14 条线，每条由 3 股并排的剑铺成一束，不是单排一柄
+      // 每柄巨剑名下的小剑分成若干股：同股角度半径固定、沿剑身首尾相衔，看上去是顺剑面淌下的光线
+      const STRANDS = 14, LANES = 3   // 14 条线，每条 3 股并排
       const strands = new Map()
       for (const s of field) {
         s.st = (Math.random() * STRANDS) | 0
@@ -1492,7 +1462,6 @@ export function mountObservation(root, onBack) {
       })
       resetArray()
     }
-    // 每次起阵重新抽一组爆开的光芒与星闪
     function resetArray() {
       arrT = 0; flash = .65; sunk.length = 0
       for (const f of field) { f.px = 0; f.py = EYE_H; f.pz = ZC; f.vx = f.vy = f.vz = 0 }
@@ -1516,16 +1485,14 @@ export function mountObservation(root, onBack) {
       let tipY = 2600 + (hoverTip - 2600) * desc + Math.sin(arrT * .9 + i) * 8 * desc
       const pl = clamp01((arrT - ARR.PLUNGE - i * .18) / 2)
       let al = 1
-      if (pl > 0) { tipY = hoverTip + (-2400 - hoverTip) * Math.pow(pl, 2.2); al = 1 - clamp01((-tipY - 1100) / 700) } // 缓一点的加速曲线；入土很深之后才开始淡
-      const tip = [gx, tipY, gz], base = [gx, tipY + hg, gz] // 剑尖朝下，笔直垂立
+      if (pl > 0) { tipY = hoverTip + (-2400 - hoverTip) * Math.pow(pl, 2.2); al = 1 - clamp01((-tipY - 1100) / 700) }   // 缓一点的加速曲线
+      const tip = [gx, tipY, gz], base = [gx, tipY + hg, gz]
       const vy = (tipY - (prevTipY[i] === undefined ? tipY : prevTipY[i])) / Math.max(.001, arrDt)
       prevTipY[i] = tipY
-      // 充能：小剑源源不断没入剑身，剑越来越亮；一开始下坠就放净
       const charge = clamp01((arrT - ARR.GIANT - i * .4 - .6) / 2.4) * (1 - clamp01(pl * 1.5))
       return { tip, base, al, pl, z: gz, hg, desc, vy, charge }
     }
-    // ── 流场：3D 值噪声搭一个势场，取旋度得到无散度速度场 ──
-    // 无散度意味着场里没有源也没有汇，光丝在里面既不会挤成一坨也不会散开，只会被拧出形状
+    // 流场：3D 值噪声势场取旋度得到无散度速度场，光丝不会挤成一坨也不会散开
     const hash3 = (i, j, k) => {
       let h = (i * 374761393 + j * 668265263 + k * 1274126177) | 0
       h = Math.imul(h ^ (h >>> 13), 1274126177)
@@ -1541,7 +1508,7 @@ export function mountObservation(root, onBack) {
                L(L(c(0,0,1), c(1,0,1), u), L(c(0,1,1), c(1,1,1), u), v), w)) * 2 - 1
     }
     const E = .55
-    function curl(x, y, z) { // 有限差分求旋度，只在每条线的十来个节点上算，开销可忽略
+    function curl(x, y, z) {   // 有限差分求旋度，只在每条线的十来个节点上算
       const P = (a, b, c, o) => vnoise(a + o, b + o * 1.7, c + o * .3)
       const p1y = P(x, y + E, z, 0), p1z = P(x, y, z + E, 0)
       const p2x = P(x + E, y, z, 11.3), p2z = P(x, y, z + E, 11.3)
@@ -1551,37 +1518,36 @@ export function mountObservation(root, onBack) {
       const n3x = P(x - E, y, z, 23.7), n3y = P(x, y - E, z, 23.7)
       return [(p3y - n3y) - (p2z - n2z), (p1z - n1z) - (p3x - n3x), (p2x - n2x) - (p1y - n1y)]
     }
-    // 每帧给每条线重算一条被流场平流出来的中轴线。起点不是巨剑当前位置，而是它按速度
-    // 预测出来的位置再加偏移——Reynolds 的 offset pursuit，剑追的是「它要去哪」而不是「它在哪」
-    const NODES = 16, U0 = -.1, USPAN = .95 // 走到剑身下段就没入剑里；剑尖那一截留干净
+    // 每帧重算被流场平流出来的中轴线。起点用巨剑按速度预测的位置加偏移（Reynolds offset pursuit）
+    const NODES = 16, U0 = -.1, USPAN = .95   // 剑尖那一截留空
     function buildStrandPaths(gst) {
       const drift = arrT * .1
       for (const S of STRAND) {
         const g = gst[S.gi]
         if (!g) { S.path = null; continue }
-        const lead = Math.max(-240, g.vy * .16) // 预测提前量；封顶，免得坠得太快把线甩过头
+        const lead = Math.max(-240, g.vy * .16)   // 预测提前量；封顶，免得坠得太快把线甩过头
         const ox = Math.cos(S.ang) * S.R, oz = Math.sin(S.ang) * S.R
         const path = S.path || (S.path = [])
         path.length = 0
         for (let i = 0; i < NODES; i++) {
           const u = U0 + USPAN * i / (NODES - 1)
           const bx = g.tip[0] + ox, bz = g.tip[2] + oz
-          // 硬约束：小剑最低只到剑身 12% 处，剑锋那一截始终空着（剑尖朝下，y 不能低于这条线）
+          // 硬约束：小剑最低只到剑身 12% 处，剑锋始终空着
           const by = Math.max(g.tip[1] + g.hg * .12, g.base[1] + (g.tip[1] - g.base[1]) * u + lead * u)
           const c = curl(bx * .0017 + S.ph, by * .0017, bz * .0017 + drift)
-          const amp = 190 * Math.sin(clamp01((u - U0) / USPAN) * Math.PI) // 两端收紧、中段最放得开
-          // 充能漏斗：过了中段就往剑身上收，到剑尖处半径归零——小剑是没入剑里，不是绕着飞
+          const amp = 190 * Math.sin(clamp01((u - U0) / USPAN) * Math.PI)   // 两端收紧、中段放开
+          // 过了中段往剑身上收，到剑尖处半径归零
           const fn = u <= .4 ? 1 : Math.pow(clamp01((.87 - u) / .45), 1.5)
           path.push([bx + ox * (fn - 1) + c[0] * amp * fn, by + c[1] * amp * .3 * fn, bz + oz * (fn - 1) + c[2] * amp * fn])
         }
       }
     }
-    // 一条光线在参数 u 处的世界坐标（0 在剑首、1 在剑尖外）。两组不同频率的摆动叠加，线便不是直的
+    // 光线在参数 u 处的世界坐标（0 在剑首、1 在剑尖外），两组频率的摆动叠加
     function strandPoint(g, S, u, lane = 0) {
       const P = S.path
       if (!P) return [g.tip[0], g.tip[1], g.tip[2], S.ang]
       const f = clamp01(u) * (NODES - 1), i = Math.min(NODES - 2, f | 0), t = f - i
-      // Catmull-Rom 样条：节点之间用三次曲线过渡，不是直线相连——直线相连放大就是一段段折角
+      // Catmull-Rom 样条：直线相连放大会是一段段折角
       const a = P[i], b = P[i + 1], q = P[i > 0 ? i - 1 : 0], r = P[Math.min(NODES - 1, i + 2)]
       const t2 = t * t, t3 = t2 * t
       const cr = (k) => .5 * (2 * a[k] + (b[k] - q[k]) * t
@@ -1589,12 +1555,11 @@ export function mountObservation(root, onBack) {
         + (-q[k] + 3 * a[k] - 3 * b[k] + r[k]) * t3)
       const x = cr(0), y = cr(1), z = cr(2)
       if (!lane) return [x, y, z, S.ang]
-      // 并排的股：沿局部切线的水平法向偏开，一束线才有宽度
       const dx = b[0] - a[0], dz = b[2] - a[2], d = Math.hypot(dx, dz) || 1
       return [x - dz / d * lane * 13, y, z + dx / d * lane * 13, S.ang]
     }
-    // 把一柄小剑送进绘制队列：够大的用云琅贴图，细小的并入批量光线
-    const TIER_A = [.4, .8, 1.25] // 三档明度：远/中/背光，够表达纵深又只需三次描边
+    // 够大的用云琅贴图，细小的并入批量光线
+    const TIER_A = [.4, .8, 1.25]   // 三档明度：远/中/背光，只需三次描边
     function pushSmall(b, tp, a, tiers) {
       const [bx, by] = proj(...b), [tx, ty] = proj(...tp)
       const sl = Math.hypot(tx - bx, ty - by)
@@ -1622,19 +1587,16 @@ export function mountObservation(root, onBack) {
       const bt = arrT
       const [cx, cy] = proj(0, EYE_H, ZC)
       ctx.globalCompositeOperation = 'lighter'
-      // 光核：白到蓝的一团，胀开再散
       const rad = 40 + 620 * easeOutCubic(clamp01(bt / .6)), ca = (1 - clamp01(bt / 1.2)) * A
       const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad)
       core.addColorStop(0, `rgba(255,255,255,${ca})`); core.addColorStop(.16, `rgba(240,244,255,${ca * .95})`)
       core.addColorStop(.42, `rgba(170,205,255,${ca * .5})`); core.addColorStop(1, 'rgba(140,180,255,0)')
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill()
-      // 横向炫光带
       const fw = 120 + 1100 * easeOutCubic(clamp01(bt / .7)), fa = (1 - clamp01(bt / 1)) * A
       const flare = ctx.createRadialGradient(cx, cy, 0, cx, cy, fw)
       flare.addColorStop(0, `rgba(255,255,255,${fa * .9})`); flare.addColorStop(.3, `rgba(200,220,255,${fa * .45})`); flare.addColorStop(1, 'rgba(160,190,255,0)')
       ctx.fillStyle = flare
       ctx.save(); ctx.translate(cx, cy); ctx.scale(1, .075); ctx.beginPath(); ctx.arc(0, 0, fw, 0, Math.PI * 2); ctx.fill(); ctx.restore()
-      // 放射光芒
       ctx.lineCap = 'round'
       for (const s of streaks) {
         const p = clamp01((bt - s.t0) / .5)
@@ -1648,7 +1610,6 @@ export function mountObservation(root, onBack) {
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke()
       }
       ctx.lineCap = 'butt'
-      // 十字星闪
       for (const g of glints) {
         const u = (bt - g.t0) / g.dur
         if (u <= 0 || u >= 1) continue
@@ -1659,17 +1620,16 @@ export function mountObservation(root, onBack) {
         ctx.beginPath(); ctx.moveTo(x - sz * .5, y - sz * .5); ctx.lineTo(x + sz * .5, y + sz * .5); ctx.moveTo(x + sz * .5, y - sz * .5); ctx.lineTo(x - sz * .5, y + sz * .5); ctx.stroke()
       }
     }
-    // 地面：阵心的光落在地板上，越远越淡；巨剑在地上拖出竖向倒影
     function drawGround(gst, A) {
       ctx.globalCompositeOperation = 'source-over'
       const floor = ctx.createLinearGradient(0, horizonY, 0, H)
-      // 地平线处必须从全透明起，否则填充矩形的上缘就是一条横贯全屏的硬边
+      // 地平线处必须从全透明起，否则填充矩形上缘是一条横贯全屏的硬边
       floor.addColorStop(0, 'rgba(6,17,28,0)')
       floor.addColorStop(.14, `rgba(6,16,26,${.34 * A})`)
       floor.addColorStop(.46, `rgba(4,12,21,${.72 * A})`)
       floor.addColorStop(1, `rgba(3,9,16,${.94 * A})`)
       ctx.fillStyle = floor; ctx.fillRect(0, horizonY, W, Math.max(0, H - horizonY))
-      // 只留这一层。之前那圈阵心光池会在地上压出一道弧形亮边，倒影矩形也会分出色块
+      // 只留这一层：阵心光池会在地上压出弧形亮边，倒影矩形也会分色块
     }
     function drawArrayScene() {
       const fade = arrT > ARR.FADE ? 1 - clamp01((arrT - ARR.FADE) / 1.3) : 1
@@ -1677,17 +1637,15 @@ export function mountObservation(root, onBack) {
       if (A < .01) return
       const spread = easeOutCubic(clamp01(arrT / .6))
       const [ex, ey] = proj(0, EYE_H, ZC)
-      // 阵中冷光：以阵心为源的一团光，加地面升起的薄雾
       ctx.globalCompositeOperation = 'lighter'
       const sky = ctx.createRadialGradient(ex, ey, 10, ex, ey, W * .6)
       sky.addColorStop(0, `rgba(120,175,240,${.22 * A * spread})`); sky.addColorStop(1, 'rgba(110,170,235,0)')
       ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H)
-      // 巨剑此刻的姿态（未出现为 null）
+      // 未出现为 null
       const gst = GIANTS.map((_, i) => giantState(i))
-      buildStrandPaths(gst) // 必须先铺好路径，下面的小剑和光丝都从它取点
+      buildStrandPaths(gst)   // 必须先铺好路径，小剑和光丝都从它取点
       drawGround(gst, A)
       ctx.globalCompositeOperation = 'lighter'
-      // 剑环小剑：从阵心炸开成穹顶；巨剑一出，各自脱环飞向巨剑，贴着剑面成螺旋光流跟它降下
       items.length = 0
       ctx.lineWidth = 1
       const tiers = TIER_A.map(() => ({ glow: new Path2D(), core: new Path2D(), guard: new Path2D() }))
@@ -1696,11 +1654,9 @@ export function mountObservation(root, onBack) {
         const e = easeOutExpo(clamp01((arrT - .02 - s.k * .04) / .5))
         if (e <= 0) continue
         const dir = s.k % 2 ? -1 : 1
-        // 呼吸律动：自穹顶顶端向外沿层层传导的灵息波
         const phi = arrT * 1.6 - s.k * .38
         const rBreath = 1 + .038 * Math.sin(phi) * e
         const hBreath = 16 * Math.cos(phi) * e
-        // 周向丝带起伏波与公转速度微调
         const rotPhase = arrT * .05 * dir + Math.sin(arrT * 1.4 - s.k * .35) * .006 * dir * e
         const a = s.a0 + rotPhase + Math.sin(arrT * .28 + s.phase) * .012 * s.bend
         const ripH = 12 * Math.sin(2 * a + arrT * 2.0 + s.k * .65) * e
@@ -1709,38 +1665,35 @@ export function mountObservation(root, onBack) {
         const heightJitter = Math.sin(arrT * .72 + s.phase) * 7
         let x = Math.cos(a) * r, y = EYE_H + (L.h + hBreath + ripH + heightJitter - EYE_H) * e, z = ZC + Math.sin(a) * r
         let len = L.len * e * s.w, al = .8 + .2 * s.w
-        // 抵达：位置不再是逐帧算出来的，而是一根临界阻尼弹簧拉过去的——
-        // 远处快、近处自己减速、不过冲，每柄剑的劲道略有差异，队形就不会整齐划一地同时到位
-        // （Reynolds 1999「Steering Behaviors」里的 Arrival，动力学版本）
+        // 抵达用临界阻尼弹簧（Reynolds 1999 Arrival 的动力学版本）：不过冲，各剑劲道略有差异，队形不会同时到位
         const kk = s.stiff, damp = 2 * Math.sqrt(kk), dt2 = Math.min(.05, arrDt)
         s.vx += ((x - s.px) * kk - s.vx * damp) * dt2; s.px += s.vx * dt2
         s.vy += ((y - s.py) * kk - s.vy * damp) * dt2; s.py += s.vy * dt2
         s.vz += ((z - s.pz) * kk - s.vz * damp) * dt2; s.pz += s.vz * dt2
         x = s.px; y = s.py; z = s.pz
-        const g = gst[s.gi] // 巨剑一出，整片穹顶的小剑倾巢而出跟着它走
+        const g = gst[s.gi]
         const m = g ? easeInOut(clamp01((arrT - ARR.GIANT - s.gi * .4 - s.delay) / 1.6)) : 0
         if (m > 0) {
           const flow = g.pl > 0 ? .85 : .2
           const u = (s.u0 + arrT * flow) % 1
           const [px, ay, pz, ang] = strandPoint(g, s.S, u, s.lane)
-          const elen = 15 * (g.pl > 0 ? 1.7 : 1) // 一条线上百余柄，得足够小才排得下
+          const elen = 15 * (g.pl > 0 ? 1.7 : 1)   // 一条线上百余柄，得足够小才排得下
           x += (px - x) * m; y += (ay + elen * .5 - y) * m; z += (pz - z) * m
           len += (elen - len) * m
-          const face = .4 + .6 * Math.abs(Math.cos(ang)) // 转到侧面的线暗一些，正对镜头的亮
-          const ends = Math.min(1, Math.min(u, 1 - u) * 7) // 两端淡入淡出，线不会突然出现
+          const face = .4 + .6 * Math.abs(Math.cos(ang))
+          const ends = Math.min(1, Math.min(u, 1 - u) * 7)   // 两端淡入淡出，线不会突然出现
           al = al * (1 - m) + g.al * face * ends * m
         } else {
-          // 灵光微息：生物发光般的脉动流转
           const pulse = Math.sin(3 * a - arrT * 2.8 + s.k * .85)
           al *= (0.82 + 0.32 * Math.max(0, pulse))
         }
-        if (z < NEAR) continue // 绕到镜头背后
-        const nearFade = clamp01((z - NEAR) / 220) // 贴着镜头掠过时淡入淡出
+        if (z < NEAR) continue   // 绕到镜头背后
+        const nearFade = clamp01((z - NEAR) / 220)
 
-        // 只把九层小剑阵上移约 6vh；汇入巨剑时逐渐归回原轨，大剑与阵心光效保持原位。
+        // 九层小剑阵上移约 6vh；汇入巨剑时归回原轨
         const smallLiftY = z * .06 / camF * (1 - m)
         const baseY = y + smallLiftY
-        // 保留位置上的角度与高度扰动，但所有小剑自身都严格竖直向下。
+        // 保留角度与高度扰动，但小剑自身严格竖直向下
         const tipX = x, tipZ = z, tipY = baseY - len
 
         pushSmall([x, baseY, z], [tipX, tipY, tipZ], A * al * nearFade, tiers)
@@ -1754,12 +1707,12 @@ export function mountObservation(root, onBack) {
       })
       items.sort((p, q) => q.z - p.z)
       for (const it of items) {
-        if (it.giant && !GIANT_SPRITE) continue // 贴图还没到
-        if (it.giant) { // 剑身外的冷光与充能白光；整块先按该深度的地平线裁剪，沉下去的部分不该发光
+        if (it.giant && !GIANT_SPRITE) continue   // 贴图还没到
+        if (it.giant) {   // 按该深度的地平线裁剪，沉下去的部分不该发光
           const [tx, ty] = proj(...it.t), [bx, by] = proj(...it.b)
           const sl = Math.hypot(bx - tx, by - ty)
           const ch = it.charge || 0
-          // 光晕是个椭圆，圆底会扣在剑尖上把锋磨圆，所以让它偏向剑首、只覆盖剑身 84%
+          // 光晕椭圆会扣在剑尖上把锋磨圆，所以偏向剑首、只覆盖剑身 84%
           const R = sl * .42
           ctx.save(); ctx.translate(bx + (tx - bx) * .42, by + (ty - by) * .42); ctx.scale(.17, 1)
           const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, R)
@@ -1767,7 +1720,7 @@ export function mountObservation(root, onBack) {
           halo.addColorStop(.55, `rgba(150,210,255,${.1 * it.a})`); halo.addColorStop(1, 'rgba(150,210,255,0)')
           ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill()
           ctx.restore()
-          if (ch > .02) { // 吃饱了的剑，刃心透出一条越来越亮的白光。平头线帽，两端各让开一截
+          if (ch > .02) {
             ctx.lineCap = 'butt'
             ctx.strokeStyle = `rgba(232,246,255,${.55 * ch * it.a})`; ctx.lineWidth = Math.max(1, sl * .009)
             ctx.beginPath()
@@ -1777,7 +1730,7 @@ export function mountObservation(root, onBack) {
           }
           ctx.lineCap = 'butt'
         }
-        if (it.giant) { // 暗金属剑身要不透明地压在天空上，不能用叠加
+        if (it.giant) {   // 暗金属剑身要不透明地压在天空上，不能用叠加
           ctx.globalCompositeOperation = 'source-over'
           drawSword3D(it.b, it.t, it.a, GIANT_SPRITE)
           ctx.globalCompositeOperation = 'lighter'
@@ -1790,12 +1743,12 @@ export function mountObservation(root, onBack) {
     function setMode(m) {
       if (m === mode || !(m in ALPHA)) return
       mode = m; targetAlpha = ALPHA[m]
-      // 切章即收势：不让上一章追指针的惯性把剑群带成一团飘走
+      // 切章即收势：否则上一章追指针的惯性会把剑群带走
       swords.forEach((s) => { if (!s.shot) { s.vx *= .15; s.vy *= .15; s.passed = 0 } })
       if (m === 'array' && arrOn < .05) resetArray()
       if (reduce) { alpha = targetAlpha; quiet = m === 'rest' ? 1 : 0; draw() }
     }
-    // 万剑归一：全部飞剑向点按处汇聚，远的稍晚出发
+    // 万剑归一：向点按处汇聚，远的稍晚出发
     function burst(x, y) {
       swords.forEach((s) => {
         const dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy) || 1, sp = rnd(620, 980)
@@ -1821,7 +1774,7 @@ export function mountObservation(root, onBack) {
         }
         if (mode === 'will') {
           const dx = tx + s.ox - s.x, dy = ty + s.oy - s.y, d = Math.hypot(dx, dy) || 1
-          if (d < 24 && s.passed <= 0) s.passed = rnd(.35, .7) // 穿过落点后再折返
+          if (d < 24 && s.passed <= 0) s.passed = rnd(.35, .7)   // 穿过落点后再折返
           if (s.passed > 0) s.passed -= dt
           else {
             const sp = (120 + (1 - Math.min(1, d / (W * .6))) * 240) * s.eager
@@ -1838,7 +1791,7 @@ export function mountObservation(root, onBack) {
         if (s.y < -60) s.y = H + 50; else if (s.y > H + 60) s.y = -50
       }
     }
-    // 画一柄云琅：取合适的缩略级别，按剑心 (x,y)、剑尖方向 (ux,uy)、全长 len 贴上去
+    // 按剑心 (x,y)、剑尖方向 (ux,uy)、全长 len 取合适缩略级贴上
     function blade(x, y, ux, uy, len, tint, a, trailFrom, levelsOverride) {
       const levels = levelsOverride || SPRITES[tint] || SPRITES[ICE]
       const m = levels.meta || { pad: SPAD, h: SH, cy: SCY }
@@ -1856,9 +1809,7 @@ export function mountObservation(root, onBack) {
       ctx.drawImage(lv.c, -SANCHOR - m.pad, -m.cy, SL + m.pad * 2, m.h)
       ctx.restore()
     }
-    // ── 辉光：照 three.js UnrealBloomPass 的路子（阈值 → 模糊 → 相加），
-    //    但场景是 Canvas 2D，所以用两张 1/4 分辨率的离屏画布做等价实现。
-    //    阈值靠「自身相乘」——暗部平方后塌掉，亮部留下，只有剑光会晕开
+    // 辉光：仿 UnrealBloomPass（阈值 → 模糊 → 相加），用两张 1/4 分辨率离屏画布；阈值靠自身相乘（暗部平方后塌掉）
     let bloomA = null, bloomB = null, bloomW = 0, bloomH = 0
     function applyBloom(strength) {
       if (strength < .02 || reduce) return
@@ -1870,7 +1821,7 @@ export function mountObservation(root, onBack) {
       }
       const a = bloomA.getContext('2d'), b = bloomB.getContext('2d')
       a.globalCompositeOperation = 'copy'; a.drawImage(canvas, 0, 0, w, h)
-      a.globalCompositeOperation = 'multiply'; a.drawImage(bloomA, 0, 0) // 阈值
+      a.globalCompositeOperation = 'multiply'; a.drawImage(bloomA, 0, 0)
       b.globalCompositeOperation = 'copy'
       b.filter = `blur(${Math.max(2, w * .014)}px)`; b.drawImage(bloomA, 0, 0); b.filter = 'none'
       ctx.save()
@@ -1894,8 +1845,8 @@ export function mountObservation(root, onBack) {
         let ux = s.vx / spd, uy = s.vy / spd
         if (spd < 4) { ux = Math.cos(-Math.PI * .22); uy = Math.sin(-Math.PI * .22) }
         const len = s.len * (s.shot ? 1.2 : 1)
-        const col = mode === 'ember' ? EMBER : ICE // 心魔章的剑格泛残红，其余都是本色云琅
-        // 名、弦只留下六分之一的散剑；进出章节时平滑收放。
+        const col = mode === 'ember' ? EMBER : ICE
+        // 名、弦两章只留六分之一的散剑
         let a = alpha * (i % 6 === 0 ? 1 : 1 - quiet)
         if (s.shot) a = Math.max(alpha, .95) * (1 - Math.max(0, s.life) / s.ttl)
         if (a <= .005) continue
@@ -1912,7 +1863,7 @@ export function mountObservation(root, onBack) {
       raf = requestAnimationFrame(frame)
     }
     resize()
-    swords.forEach(fresh) // 建剑时还不知道视口尺寸，量好之后重新撒一遍位置
+    swords.forEach(fresh)   // 建剑时还不知道视口尺寸，量好后重新撒位置
     if (reduce) { alpha = .25; step(.016); draw() }
     else raf = requestAnimationFrame(frame)
     window.addEventListener('resize', resize)
@@ -1922,7 +1873,7 @@ export function mountObservation(root, onBack) {
     }
   }
 
-  // 弦声：Karplus-Strong 合成的拨弦音。七弦按古琴正调 C D F G A c d 定音（高八度，小音箱才听得见）
+  // 弦声：Karplus-Strong 拨弦合成；七弦按古琴正调 C D F G A c d（高八度，小音箱才听得见）
   function createQinSound() {
     const TUNING = [130.81, 146.83, 174.61, 196, 220, 261.63, 293.66]
     let ctx = null, buffers = null, enabled = true
@@ -1932,7 +1883,7 @@ export function mountObservation(root, onBack) {
       const buf = ctx.createBuffer(1, n, sr), out = buf.getChannelData(0)
       const period = Math.round(sr / freq), ring = new Float32Array(period)
       let seed = 0
-      for (let i = 0; i < period; i++) { seed = seed * .6 + (Math.random() * 2 - 1) * .4; ring[i] = seed } // 略滤过的噪声，起音更软
+      for (let i = 0; i < period; i++) { seed = seed * .6 + (Math.random() * 2 - 1) * .4; ring[i] = seed }   // 略滤过的噪声，起音更软
       for (let i = 0, idx = 0; i < n; i++, idx = (idx + 1) % period) {
         const cur = ring[idx]
         ring[idx] = (cur + ring[(idx + 1) % period]) * .5 * .996
@@ -1955,7 +1906,7 @@ export function mountObservation(root, onBack) {
       const src = ac.createBufferSource(); src.buffer = buffers[i]
       src.playbackRate.value = 1 + (Math.random() - .5) * .012
       const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .4
-      lp.frequency.value = 1600 + strength * 2400 // 拨得越快越亮
+      lp.frequency.value = 1600 + strength * 2400   // 拨得越快越亮
       const g = ac.createGain(); g.gain.value = .14 + .3 * strength
       src.connect(lp); lp.connect(g); g.connect(ac.destination)
       src.start()
@@ -1969,12 +1920,12 @@ export function mountObservation(root, onBack) {
     }
   }
 
-  // 七弦：独立琴区内纵向掠过即拨响；不穿过正文。
+  // 七弦：琴区内纵向掠过即拨响
   function createQinStrings(svg, surface, onPluck, { reduce, coarse }) {
     const NS = 'http://www.w3.org/2000/svg', COUNT = 7
     const st = Array.from({ length: COUNT }, () => ({ y: 0, amp: 0, t: 0, cx: .5 }))
     const paths = st.map(() => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'qx-string'); svg.appendChild(p); return p })
-    // 弦左端的键帽：一到七弦对应键盘 1–7。深底金边加居中数字，弦上才看得清
+    // 弦左端键帽：一到七弦对应键盘 1–7
     const KW = 32, KH = 28
     const keys = st.map((_, i) => {
       const g = document.createElementNS(NS, 'g')
@@ -1988,13 +1939,13 @@ export function mountObservation(root, onBack) {
       return { g, r, t }
     })
     let W = 1, H = 1, raf = 0, prev = null, idle = 0, alive = true
-    const born = performance.now() // 刚进档案时指针可能正压在弦上，先静默一会儿再上弦
+    const born = performance.now()   // 刚进档案时指针可能正压在弦上，先静默一会儿
     let travel = 0
     const straight = (i) => paths[i].setAttribute('d', `M0 ${st[i].y} L${W} ${st[i].y}`)
     function layout() {
       W = surface.clientWidth || 1; H = surface.clientHeight || 1
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
-      const y0 = 20, y1 = H - 20 // 琴区两端留出振幅，七弦均匀排开
+      const y0 = 20, y1 = H - 20
       st.forEach((s, i) => {
         s.y = y0 + (y1 - y0) * i / (COUNT - 1); straight(i)
         const kx = 12, ky = s.y - KH / 2
@@ -2027,11 +1978,11 @@ export function mountObservation(root, onBack) {
       const x = e.clientX - r.left, y = e.clientY - r.top
       if (prev) {
         travel += Math.hypot(x - prev.x, y - prev.y)
-        // 上弦条件：开档 700ms 之后，且指针已经真的走了一段。否则打开的瞬间随手一动就响
+        // 上弦条件：开档 700ms 后且指针真的走了一段，否则打开瞬间随手一动就响
         const armed = performance.now() - born > 700 && travel > 70
         if (armed) {
           const strength = Math.min(1, Math.abs(y - prev.y) / 40)
-          const dir = Math.atan2(y - prev.y, x - prev.x) // 剑顺着指针划过的方向飞出去
+          const dir = Math.atan2(y - prev.y, x - prev.x)
           st.forEach((s, i) => { if ((prev.y - s.y) * (y - s.y) < 0) pluck(i, x, strength, false, dir) })
         }
       }
@@ -2050,10 +2001,9 @@ export function mountObservation(root, onBack) {
     raf = requestAnimationFrame(tick)
     const ro = new ResizeObserver(layout); ro.observe(surface)
     return {
-      // 按键拨弦：落点随机偏左，力度中上，听感和手拨一致
       pluckKey(i) {
         if (i < 0 || i >= COUNT) return
-        pluck(i, 58 + Math.random() * 26, .8 + Math.random() * .2) // 从键号处起手，力度偏大，看得见
+        pluck(i, 58 + Math.random() * 26, .8 + Math.random() * .2)
       },
       destroy() {
         alive = false; cancelAnimationFrame(raf); clearInterval(idle); ro.disconnect()
@@ -2211,7 +2161,6 @@ export function mountObservation(root, onBack) {
     const coarse = window.matchMedia('(pointer: coarse)').matches
     qxChapterEls = Array.from(profEl.querySelectorAll('[data-qx]')).filter((el) => el.tagName !== 'BUTTON')
 
-    // 飞剑场
     const canvas = profEl.querySelector('.qx-sky')
     qxSwords = createSwordField(canvas, { reduce, coarse })
     const onPointer = (e) => { qxSwords.pointer.x = e.clientX; qxSwords.pointer.y = e.clientY; qxSwords.pointer.active = true }
@@ -2232,8 +2181,7 @@ export function mountObservation(root, onBack) {
       qxSwords.destroy(); qxSwords = null; qxChapterEls = []
     })
 
-    // 七弦 + 弦声
-    const strEl = profEl.querySelector('.qx-qin') // 独立琴区，指针读正文时不会误拨
+    const strEl = profEl.querySelector('.qx-qin')   // 独立琴区，读正文时不会误拨
     const qinSound = createQinSound()
     profileCleanups.push(() => qinSound.destroy())
     const soundBtn = profEl.querySelector('.qx-hero-sound')
@@ -2244,12 +2192,12 @@ export function mountObservation(root, onBack) {
     soundBtn.addEventListener('click', () => { qinSound.enabled = !qinSound.enabled; syncSound() })
     syncSound()
     const strings = createQinStrings(profEl.querySelector('.qx-strings'), strEl, (x, y, strength, i, silent) => {
-      if (!silent) qinSound.play(i, strength) // 拨弦只出声、弦只振，不再射剑
+      if (!silent) qinSound.play(i, strength)
     }, { reduce, coarse })
     profileCleanups.push(() => strings.destroy())
     const onStringKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (profEl.dataset.qx !== 'xian') return // 只有滚到「弦」这一章才接管数字键
+      if (profEl.dataset.qx !== 'xian') return   // 只有滚到「弦」这一章才接管数字键
       const t = e.target
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
       const i = '1234567'.indexOf(e.key)
@@ -2260,7 +2208,6 @@ export function mountObservation(root, onBack) {
     window.addEventListener('keydown', onStringKey)
     profileCleanups.push(() => window.removeEventListener('keydown', onStringKey))
 
-    // 心魔显影：指针所至，立绘翻出另一面
     const demon = profEl.querySelector('.qx-demon')
     if (coarse || reduce) demon.classList.add('is-auto')
     else {
@@ -2276,7 +2223,6 @@ export function mountObservation(root, onBack) {
       profileCleanups.push(() => { demon.removeEventListener('pointermove', onDemonMove); demon.removeEventListener('pointerleave', onDemonLeave) })
     }
 
-    // 七徽：点按跳章
     profEl.querySelectorAll('.qx-hui button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = qxChapterEls.find((el) => el.dataset.qx === btn.dataset.qx)
@@ -2286,7 +2232,6 @@ export function mountObservation(root, onBack) {
       })
     })
 
-    // 段落随滚动浮现
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target) } })
     }, { root: profEl, threshold: .16 })
@@ -2324,7 +2269,7 @@ export function mountObservation(root, onBack) {
 
   function openProfile(code, trigger) {
     const d = PROFILES[code]; if (!d) return
-    // 若上一个档案的延迟清理还没跑（360ms 内重开），先立即清干净，避免主题 class/变量/监听叠加泄漏
+    // 上一个档案的延迟清理还没跑（360ms 内重开）时先立即清干净，避免主题 class/变量/监听叠加
     if (clearProfileTimer) { clearTimeout(clearProfileTimer); clearProfileTimer = null }
     resetProfileEl()
     deferInitialFocus = false
@@ -2355,8 +2300,7 @@ export function mountObservation(root, onBack) {
         ${d.body}
         <p class="prof-end">观测档案 ${code} · 归档完毕　<b>// TETHYS</b></p>
       </div>`
-    // 专属主题登记表：flag → { render, onScroll }。新增角色只需在此加一行
-    // render 负责挂装饰并 push 自己的 cleanup；onScroll 注册后由此统一绑定/初始化/解绑
+    // 专属主题登记表：flag → { render, onScroll }。新增角色加一行；render 挂装饰并 push 自己的 cleanup
     const THEMES = [
       { flag: 'wall', render: renderWallDeco },
       
@@ -2379,8 +2323,8 @@ export function mountObservation(root, onBack) {
     profEl.querySelector('.prof-back').addEventListener('click', (e) => { e.preventDefault(); closeProfile() })
     profEl.scrollTop = 0
     rootOverflowBeforeProfile = root.style.overflow
-    root.style.overflow = 'hidden'              // 锁滚动容器（SPA 的 .view-overlay / 独立页容器）
-    document.documentElement.classList.add('prof-lock')  // 锁文档（独立页 document 滚动）
+    root.style.overflow = 'hidden'   // 锁滚动容器
+    document.documentElement.classList.add('prof-lock')   // 锁文档（独立页 document 滚动）
     lockBackground()
     profEl.setAttribute('aria-hidden', 'false')
     requestAnimationFrame(() => {
@@ -2420,9 +2364,8 @@ export function mountObservation(root, onBack) {
   }
   window.addEventListener('keydown', onProfileKeydown, true)
 
-  // 点击：有档案则打开档案 / 锁定抖动 / 其余跳转
   let stopIntro = null   // 正在播放的开场动画（卸载视图时一并取消）
-  // 指针移到（或键盘聚焦）莫宁卡片时才分批预热开场的离屏素材，不打开 S-003 的访客不用付这份内存
+  // 指针移到或聚焦莫宁卡片时才预热开场素材，不打开 S-003 的访客不用付这份内存
   let stopWarm = () => {}
   const mornyeCard = cards.find((c) => c.dataset.code === 'S-003')
   const startWarm = () => {
@@ -2440,12 +2383,12 @@ export function mountObservation(root, onBack) {
       }
       const code = card.dataset.code
       if (PROFILES[code]) {
-        // S-003 莫宁：先播专武「宙算仪轨」开场，播到尾声再接入档案
+        // S-003 莫宁：先播开场，播到尾声再接入档案
         if (code === 'S-003') {
           if (stopIntro) return
           let revealed = false
           const stop = playMornyeIntro({ onReveal: () => { revealed = true; stopIntro = null; openProfile(code, card) } })
-          if (!revealed) stopIntro = stop   // 减少动态时会同步直接进入档案，此时不必记录
+          if (!revealed) stopIntro = stop   // 减少动态时会同步进入档案，不必记录
           return
         }
         openProfile(code, card)

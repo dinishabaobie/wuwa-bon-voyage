@@ -1,8 +1,4 @@
-/* 观潮 · 沉入星空
-   整页是一次下潜：海面是现在，越往下越久远。--tide-water / --tide-live 由 tide.js 在某一层越过视口 55% 线时
-   用 1.1 秒缓动切换（同首页）。root 本身是滚动容器（独立页的 #view-root 或首页的 .view-overlay），
-   所以画布和深度计都放进 sticky 的零高度层，两种宿主里都能钉住视口。
-   宋体写地名与标题，斜体衬线数字当测深读数，左侧深度计的游标是守岸人的蝶。 */
+/* 观潮 · 沉入星空。--tide-water / --tide-live 由 tide.js 切换；root 本身是滚动容器，画布和 HUD 用 sticky 零高度层 */
 
 @font-face {
   font-family: 'Solaris3';
@@ -20,7 +16,7 @@
   --tide-serif: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
   --tide-sans: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif;
   --tide-sounding: 'Bodoni Moda', 'Bodoni 72', 'Didot', serif;
-  --tide-col: clamp(270px, 21vw, 330px);   /* 正文起点：给左侧深度计让位 */
+  --tide-col: clamp(270px, 21vw, 330px);
   --tide-edge: clamp(40px, 7vw, 140px);
   background: var(--tide-water);
   color: var(--tide-ink);
@@ -35,14 +31,14 @@
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* ── 画布与 HUD：sticky 零高度层，画布垫在正文下，返回和深度计浮在正文上 ── */
+/* ── 画布与 HUD：sticky 零高度层 ── */
 .tide-sea-layer,
 .tide-hud { position: sticky; top: 0; height: 0; }
 .tide-sea-layer { z-index: 0; pointer-events: none; }
 .tide-sea { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100vh; }
 .tide-stage { position: relative; z-index: 1; }
 .tide-hud { z-index: 20; }
-/* 顶部水面遮罩：正文滚上来时不会压在返回链接下面 */
+/* 顶部水面遮罩：正文滚上来时不压在返回链接下面 */
 .tide-hud::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 88px; pointer-events: none;
   background: linear-gradient(180deg, var(--tide-water) 0%, color-mix(in srgb, var(--tide-water) 78%, transparent) 48%, transparent);
@@ -55,7 +51,7 @@
 }
 .tide-root .back:hover { color: var(--tide-ink); }
 
-/* ── 深度计 ─────────────────────────────────────────── */
+/* ── 深度计 ── */
 .tide-gauge {
   position: absolute; left: clamp(20px, 2.6vw, 44px); top: 17vh; height: 72vh; width: 220px;
   font-family: var(--tide-serif);
@@ -107,7 +103,7 @@
   color: var(--tide-live);
 }
 
-/* ── 海面 ──────────────────────────────────────────── */
+/* ── 海面 ── */
 .tide-surface { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
 .tide-surface-art {
   position: absolute; inset: 0;
@@ -145,14 +141,13 @@
   100% { transform: scaleY(1); opacity: 0; }
 }
 
-/* ── 地区水层 ──────────────────────────────────────── */
+/* ── 地区水层 ── */
 .tide-layer-head,
 .tide-era-head {
   position: relative; display: grid; align-content: center;
   padding: 18vh var(--tide-edge) 8vh var(--tide-col);
 }
 .tide-layer-head { min-height: 76vh; overflow: hidden; }
-/* 索拉里斯通用语写的地名，沉在这一层水底 */
 .tide-layer-latin {
   position: absolute; right: -2vw; bottom: 3vh;
   font: 10vw/1 'Solaris3', serif; white-space: nowrap;
@@ -205,7 +200,7 @@
 }
 .tide-deep-link:hover { border-color: var(--tide-accent); }
 
-/* ── 航程的起点 ────────────────────────────────────── */
+/* ── 航程的起点 ── */
 .tide-threshold {
   position: relative; min-height: 96vh; display: grid; align-content: center;
   padding: 16vh var(--tide-edge) 14vh var(--tide-col);
@@ -214,7 +209,7 @@
 .tide-threshold-title { margin: 1.4rem 0 0; font: 700 2.6rem/1.3 var(--tide-serif); letter-spacing: .06em; color: var(--tide-ink); }
 .tide-threshold-text { margin: 1.2rem 0 0; max-width: 30em; font-size: 1.05rem; line-height: 2; color: var(--tide-ink-2); }
 
-/* ── 溯洄：深海里的残响 ─────────────────────────────── */
+/* ── 溯洄 ── */
 .tide-era-head { min-height: 60vh; }
 .tide-era-name { margin: 0; font: 700 3.4rem/1.15 var(--tide-serif); letter-spacing: .12em; color: var(--tide-ink); }
 .tide-era-facts {
@@ -226,7 +221,6 @@
   column-gap: clamp(3rem, 6vw, 7rem); row-gap: 4.2rem; align-items: start;
   padding: 2vh var(--tide-edge) calc(16vh + 6.5rem) var(--tide-col);
 }
-/* 右列整体下沉半拍，残响像在水里错落漂着；阅读顺序仍是左、右、左、右 */
 .tide-echo:nth-child(even) { transform: translateY(6.5rem); }
 .tide-echo-epoch {
   display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin: 0 0 .55rem;
@@ -241,7 +235,7 @@
 .tide-echo-body { margin: .65rem 0 0; font-size: .96rem; line-height: 1.95; color: rgba(232, 239, 242, .76); }
 .tide-echo .tide-deep-link { margin-top: .9rem; font-size: .92rem; }
 
-/* ── 海底 · 地底星空 ───────────────────────────────── */
+/* ── 海底 · 地底星空 ── */
 .tide-abyss { position: relative; padding: 30vh var(--tide-edge) 9vh var(--tide-col); }
 .tide-abyss-title { margin: 0; font: 900 6rem/1 var(--tide-serif); letter-spacing: .14em; color: var(--tide-ink); }
 .tide-abyss-line { margin: 1.6rem 0 0; max-width: 32em; font: 500 1.2rem/1.95 var(--tide-serif); color: rgba(244, 231, 196, .82); }
@@ -287,7 +281,7 @@
 .tide-to-surface:focus-visible,
 .tide-root .back:focus-visible { outline: 1px solid var(--tide-live); outline-offset: 4px; }
 
-/* 中等宽度（如右侧预览窗）：深度计只留刻度，数字和标题收一号，残响改单列 */
+/* 中等宽度（如右侧预览窗）：深度计只留刻度，残响改单列 */
 @media (max-width: 1100px) {
   .tide-root, .view-overlay.tide-root { --tide-col: 168px; --tide-edge: 32px; }
   .tide-gauge { width: 130px; }
@@ -305,7 +299,7 @@
   .tide-star { left: calc(var(--x) * .88%); grid-template-columns: 14px minmax(0, 13rem); }
 }
 
-/* 窄屏只做基本降级：收起深度计，正文贴边 */
+/* 窄屏：收起深度计 */
 @media (max-width: 720px) {
   .tide-root, .view-overlay.tide-root { --tide-col: 24px; --tide-edge: 24px; }
   .tide-gauge { display: none; }
@@ -324,7 +318,7 @@
   .tide-dive i { animation: none; }
 }
 
-/* ── 档案正文（推演长文）────────────────────────────────────── */
+/* ── 档案正文（推演长文）── */
 .tide-toindex {
   display: inline-flex; align-items: center; gap: .5rem;
   max-width: 860px; margin: clamp(6.5rem, 16vh, 8.5rem) auto 0;
@@ -375,7 +369,6 @@
   text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
-/* 接入语：系统口吻 */
 .tide-access {
   margin: 1.6rem 0 0;
   font-family: var(--font-tech); font-size: .78rem; line-height: 1.95;
@@ -383,7 +376,6 @@
   color: color-mix(in srgb, var(--accent) 62%, #7e93b8);
 }
 
-/* 收束：守岸人/泰提斯口吻 */
 .tide-sign {
   margin-top: 4rem;
   padding: 1.6rem 1.6rem 1.8rem;
@@ -401,7 +393,6 @@
   text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-/* 推演结论：高亮框 */
 .tide-lead {
   margin: 1.8rem 0 2.6rem;
   padding: 1.2rem 1.4rem;
@@ -416,7 +407,6 @@
 }
 .tide-lead p { font-size: 1rem; line-height: 1.95; color: rgba(220, 233, 250, .82); }
 
-/* 章节 */
 .tide-doc section { margin-top: 3rem; }
 .tide-h {
   display: flex; align-items: baseline; gap: .7rem;
@@ -436,7 +426,6 @@
 .tide-doc li { font-size: .96rem; line-height: 1.95; color: rgba(206, 223, 244, .7); margin-bottom: .5rem; }
 .tide-doc li::marker { color: var(--accent); }
 
-/* 引用台词 */
 .tide-quote {
   margin: 1.4rem 0;
   padding: .2rem 0 .2rem 1.2rem;
@@ -445,7 +434,6 @@
 .tide-quote p { font-size: 1rem; line-height: 1.9; color: rgba(220, 233, 250, .82); font-style: italic; margin-bottom: .3rem; }
 .tide-quote cite { font-style: normal; font-size: .8rem; color: rgba(180, 205, 236, .45); letter-spacing: .04em; }
 
-/* 制作组/泰提斯注记 */
 .tide-note {
   margin: 1.4rem 0;
   padding: .9rem 1.1rem;
@@ -455,7 +443,6 @@
 }
 .tide-note b { color: var(--accent); }
 
-/* 表格 */
 .tide-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.4rem; font-size: .86rem; }
 .tide-table th, .tide-table td {
   text-align: left; padding: .6rem .7rem; vertical-align: top;
@@ -466,7 +453,6 @@
 .tide-table td { color: rgba(206, 223, 244, .72); }
 .tide-table td:first-child { color: rgba(232, 241, 252, .92); font-weight: 700; white-space: nowrap; }
 
-/* 因果闭环图 */
 .tide-loop {
   margin: 1.4rem auto;
   padding: 1.4rem;
@@ -478,7 +464,6 @@
 .tide-loop .step { font-size: .92rem; color: rgba(220, 233, 250, .85); line-height: 1.7; }
 .tide-loop .arrow { color: var(--accent); font-size: .9rem; margin: .3rem 0; }
 
-/* 档案之间的分隔 */
 .tide-divider {
   margin: 5rem 0 3.5rem;
   height: 1px;
@@ -492,7 +477,6 @@
   color: var(--accent); font-size: .9rem;
 }
 
-/* 收尾 */
 .tide-end {
   margin-top: 4rem; padding-top: 1.6rem;
   border-top: 1px solid rgba(122, 183, 255, .18);
@@ -502,7 +486,7 @@
 }
 .tide-end b { color: var(--accent); font-weight: 400; }
 
-/* 长文浮在地底星空里读：底板加深、去掉毛玻璃，返回链接换成下潜页的宋体口吻 */
+/* 长文浮在地底星空里读：底板加深、去掉毛玻璃 */
 .tide-doc {
   background: rgba(5, 18, 31, .88);
   border-color: rgba(174, 212, 235, .18);
@@ -529,7 +513,7 @@
   .tide-table { display: block; overflow-x: auto; }
 }
 
-/* ── VER 3.7「寻心」档案：暖色月灯主题 ─────────────────────────── */
+/* ── VER 3.7「寻心」档案 ── */
 .tide-doc[data-theme="lantern"] {
   --accent: #f2b766;
   --ember: #d9654a;
@@ -555,7 +539,6 @@
   margin-bottom: 1.4rem;
 }
 
-/* 两半岁主 */
 .xin-split {
   display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
   margin: 2.2rem 0 1rem;
@@ -573,7 +556,6 @@
 .xin-half.is-warm span, .xin-half.is-warm b { color: var(--accent); }
 .xin-half.is-warm { background: linear-gradient(200deg, rgba(56, 36, 22, .55), rgba(10, 14, 26, .92) 70%); }
 
-/* 小标题 */
 .xin-h {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: .8rem;
   margin-bottom: 1.1rem;
@@ -589,7 +571,6 @@
   font-family: var(--font-tech); font-size: .64rem; letter-spacing: .26em; color: var(--accent);
 }
 
-/* 前夜：暗红 */
 .tide-doc .xin-eve {
   margin-top: 2.6rem; padding: 1.5rem 1.4rem .6rem;
   background: linear-gradient(180deg, rgba(120, 30, 26, .2), rgba(60, 14, 14, .06));
@@ -597,7 +578,6 @@
 }
 .xin-eve .xin-h em { color: var(--ember); border-color: rgba(217, 101, 74, .5); }
 
-/* 台词 */
 .xin-say { margin: 1.1rem 0 1.3rem; padding: .2rem 0 .2rem 1.1rem; border-left: 1px solid rgba(242, 183, 102, .45); }
 .tide-doc .xin-say p { margin: 0; font-size: 1.04rem; line-height: 1.9; color: #f6e2c2; letter-spacing: .03em; }
 .xin-say.is-omen { border-left-color: var(--ember); }
@@ -617,13 +597,11 @@
   font-family: var(--font-tech); font-size: .7rem; font-weight: 400; letter-spacing: .14em; color: var(--accent);
 }
 
-/* 镜头语法 */
 .xin-grammar { margin: 2rem 0 0; padding: 1.1rem 1.3rem .4rem; border: 1px dashed rgba(242, 183, 102, .25); }
 .tide-doc .xin-grammar ul { list-style: none; padding: 0; }
 .tide-doc .xin-grammar li { font-size: .9rem; }
 .tide-doc .xin-grammar li b { display: inline-block; width: 3em; color: var(--accent); }
 
-/* 十盏月灯 */
 .xin-path { list-style: none; padding: 0 !important; margin: 3.2rem 0 0 !important; position: relative; }
 .xin-path::before {
   content: ''; position: absolute; left: 1.35rem; top: 1rem; bottom: 2rem; width: 1px;

@@ -1,11 +1,9 @@
-// 通用外壳：自定义四芒星光标 + BGM 跨页续播。
-// 主页(main.js)与独立子页(subshell.js)共用，避免两份逻辑各改各的悄悄分叉。
+// 主页与独立子页共用：自定义光标 + BGM 跨页续播
 
-// 悬停放大的交互元素（主页与子页的并集，页面里不存在的选择器自然匹配不到）
+// 悬停放大的元素（主页与子页选择器的并集）
 const HOVER_SEL = 'a, button, .bcard, .subject-card, .wall-chip, .hero-module, .tl-item'
 
-// 接管 #cursor 元素：指针同步跟随 + 悬停放大。初始隐藏，首次移动时在指针处现身，
-// 避免开屏时一颗四芒星孤零零停在屏幕正中。
+// 光标初始隐藏，首次移动时才在指针处出现，避免开屏时停在屏幕正中
 export function setupCursor(cursor) {
   let ready = false
   cursor.style.opacity = '0'
@@ -20,9 +18,7 @@ export function setupCursor(cursor) {
   })
 }
 
-// 接管 #bgm-toggle 按钮：播放/暂停、跨页恢复进度、持续写回 sessionStorage。
-// 返回 { soundOn, soundOff, resumeIfOn }；resumeIfOn 在上一页音乐开着时接续播放，
-// 被浏览器自动播放策略拦下时，改在首次交互瞬间补播。
+// BGM 开关：跨页恢复进度并写回 sessionStorage；被自动播放策略拦下时在首次交互时补播
 export function setupBGM(btn) {
   const bgm = new Audio('bgm.mp3')
   bgm.preload = 'metadata'
@@ -46,7 +42,7 @@ export function setupBGM(btn) {
     if (sessionStorage.getItem('bgmOn') !== '1') return
     const EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
     const stop = () => EVENTS.forEach((ev) => window.removeEventListener(ev, kick))
-    // 补播只做一次：用掉任何一个事件就全部撤掉；点在音乐开关上时交给按钮自己切换
+    // 补播只做一次；点在音乐开关上时交给按钮自己切换
     function kick(e) {
       stop()
       if (btn.contains(e.target)) return

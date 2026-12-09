@@ -1,5 +1,4 @@
-/* 子页面/视图通用外壳样式：返回按钮 + 占位页排版。
-   可安全地在主页(SPA)上下文加载，不含光标/音乐/body 等全局样式。 */
+/* 子页面/视图通用外壳：返回按钮 + 占位页排版。不含光标/音乐/body 等全局样式，可在 SPA 内加载 */
 
 .back {
   position: fixed; left: clamp(1.4rem, 4vw, 3rem); top: clamp(1.4rem, 4vh, 2.4rem);

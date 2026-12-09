@@ -1,4 +1,4 @@
-/* 观测对象 · 泰缇斯监测墙 —— 移植自黑海岸项目，适配泰提斯终端视觉 */
+/* 观测对象 · 监测墙 */
 
 .subjects-hero {
   position: relative; z-index: 10;
@@ -37,7 +37,6 @@
   padding: 0 4vw 14vh;
 }
 
-/* 工具栏：计数 + 筛选 */
 .wall-toolbar {
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 1.2rem;
@@ -70,7 +69,6 @@
   box-shadow: 0 0 14px -4px var(--chip-accent, var(--accent));
 }
 
-/* 卡片网格 */
 .wall-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
@@ -105,7 +103,6 @@
   box-shadow: 0 18px 50px -18px rgba(0,0,0,.8), 0 0 0 1px var(--card-accent);
   transform: translateY(-4px);
 }
-/* HUD 对角描点 */
 .subject-card::before,
 .subject-card::after {
   content: ''; position: absolute; z-index: 4;
@@ -132,7 +129,6 @@
     rgba(8,6,14,.96) 0%, rgba(8,6,14,.5) 40%, rgba(8,6,14,.05) 70%, transparent 100%);
 }
 
-/* hover 特效层 */
 @property --fx-angle {
   syntax: '<angle>'; inherits: false; initial-value: 0deg;
 }
@@ -142,7 +138,6 @@
 }
 @keyframes fx-spin { to { --fx-angle: 360deg; } }
 
-/* 聚焦显影：本卡放大变亮，其余卡变暗去色 */
 .subject-card.fx-focus:hover .card-photo img {
   transform: scale(1.08); filter: brightness(1.12) saturate(1.15);
 }
@@ -216,7 +211,6 @@
   pointer-events: none;
 }
 
-/* 待解密锁定卡 */
 .subject-card.is-locked {
   cursor: none;
   background: repeating-linear-gradient(45deg, #0e0c14 0 10px, #100e16 10px 20px);
@@ -338,7 +332,6 @@ html.prof-lock { overflow: hidden; }
 
 .prof-doc { max-width: 820px; margin: 0 auto; padding: clamp(6rem,15vh,8rem) clamp(1.4rem,5vw,2.4rem) 16vh; }
 
-/* 档案头：立绘 + 身份 */
 .prof-hero {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: clamp(1.4rem, 4vw, 2.6rem);
   padding-bottom: 1.8rem; margin-bottom: 2.4rem;
@@ -366,7 +359,6 @@ html.prof-lock { overflow: hidden; }
 .prof-tagline { margin: .9rem 0 .6rem; font-size: .95rem; line-height: 1.7; color: rgba(232,233,242,.7); }
 .prof-author { font-family: var(--font-tech); font-size: .62rem; letter-spacing: .12em; color: rgba(232,233,242,.36); }
 
-/* 正文（沿用泰提斯档案排版） */
 .prof-access {
   margin: 0 0 2rem; font-family: var(--font-tech); font-size: .8rem; line-height: 1.95; letter-spacing: .05em;
   color: color-mix(in srgb, var(--accent) 58%, #8089a8);
@@ -524,8 +516,7 @@ html.prof-lock { overflow: hidden; }
 @media(max-width:1050px){.s004-curtain{width:14vw}.s004-movement{display:none}}
 @media(max-width:700px){.s004 .prof-hero{display:flex;min-height:0}.s004 .prof-portrait{width:min(67vw,290px);align-self:center}.s004 .prof-name{font-size:clamp(4rem,23vw,6.5rem)}.s004 section:nth-of-type(n){margin-left:0;text-align:left;border-right:0;border-left:1px solid rgba(212,170,244,.18)}.s004 section:nth-of-type(n) .prof-h{justify-content:flex-start}}
 
-/* S-004 refinement: opera programme / archival memorial, deliberately restrained
-   （--accent 由 profile 定义为 #9d435d，随内联样式注入，此处不再重复声明） */
+/* --accent 由 profile 内联注入，此处不再声明 */
 .prof-overlay.s004 {
   background:#09090a;
   color:#e7e1d8;
@@ -571,7 +562,7 @@ html.prof-lock { overflow: hidden; }
 @media(max-width:700px){.s004 .prof-doc{padding-top:7rem}.s004 .prof-hero{display:flex;min-height:0;border-top:0}.s004 .prof-portrait{width:100%;height:58vh}.s004 .prof-id{padding:2.5rem 0}.s004 .prof-name{font-size:clamp(4.5rem,25vw,7rem)}.s004 section,.s004 section:nth-of-type(even){transform:none;margin-bottom:8rem;padding-left:1.5rem}.s004 .prof-sign{margin-top:10rem;padding:3rem 1.5rem}.s004-curtain,.s004-baton{display:none}}
 
 /* ---------- S-005 爱弥斯 · 赠与雪中的你（明媚雪原 · 光影随情绪明灭） ---------- */
-/* --s005-p 为滚动进度 0→1；--s005-dim 为情绪光影：裂痕与告别处光线沉下去，触碰时重新亮起 */
+/* --s005-p 为滚动进度 0→1；--s005-dim 为情绪光影 */
 .prof-overlay.s005 {
   --s005-p: 0; --s005-dim: 0;
   --ice: #7ecbe8; --sakura: #f299c1; --ink: #53344a;
@@ -581,7 +572,6 @@ html.prof-lock { overflow: hidden; }
     radial-gradient(60% 50% at 6% 30%, rgba(126, 203, 232, .2), transparent 72%),
     linear-gradient(180deg, #fff 0%, #fdf1f5 55%, #f4ebf2 100%);
 }
-/* 结尾的暖：互相救赎处，粉金的光重新漫上来 */
 .prof-overlay.s005::before {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(80% 65% at 50% 96%, rgba(255, 182, 140, .5), rgba(255, 150, 180, .18) 55%, transparent 75%);
@@ -590,11 +580,10 @@ html.prof-lock { overflow: hidden; }
 .s005 .prof-doc { position: relative; z-index: 2; }
 .s005 .prof-back { color: rgba(90, 52, 74, .55); }
 .s005 .prof-back:hover { color: #e8699f; }
-/* S-007 结尾整页转为亮色晨光，深色主题的浅灰返回链接会失读 —— 用深墨绿保证对比 */
+/* S-007 结尾转为亮色，浅灰返回链接会看不清：用深墨绿保证对比 */
 .s007 .prof-back { color: rgba(43, 63, 56, .72); }
 .s007 .prof-back:hover { color: #2f8a68; }
 
-/* 情绪光影：多层压暗（乘法混合），像冰原上光线沉下去的黄昏 */
 .s005-dusk {
   position: fixed; inset: 0; z-index: 4; pointer-events: none;
   mix-blend-mode: multiply;
@@ -602,7 +591,6 @@ html.prof-lock { overflow: hidden; }
   opacity: calc(var(--s005-dim) * .52); transition: opacity .2s linear;
 }
 
-/* 缓缓飘落的雪：落地即融，是她无声的告别 */
 .s005-deco { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .s005-deco > span {
   position: absolute; left: var(--x); top: -4vh;
@@ -619,14 +607,12 @@ html.prof-lock { overflow: hidden; }
   86% { opacity: .7; }
   100% { transform: translate(var(--sw), 106vh); opacity: 0; }
 }
-/* 数据化的雪：字符随雪同落 */
 .s005-deco > span.g {
   width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; filter: none;
   font: 500 calc(11px * var(--s)) / 1 var(--font-tech); color: var(--c);
   text-shadow: 0 0 8px color-mix(in srgb, var(--c) 60%, transparent);
 }
 
-/* 左缘上行信号流：她从网络深处送出的讯息 */
 .s005-stream { position: absolute; left: clamp(14px, 2.6vw, 42px); top: 0; height: 74%; width: 16px; }
 .s005-stream b {
   position: absolute; left: 0; bottom: -6vh;
@@ -641,7 +627,6 @@ html.prof-lock { overflow: hidden; }
   100% { transform: translateY(-100vh); opacity: 0; }
 }
 
-/* 纸飞机：自下而上，从没有选择的飞行，到人为选择的旅途 */
 .s005-plane {
   position: absolute; left: var(--pl-x, 8vw); top: var(--pl-y, 76vh);
   width: 84px; color: #e087ae; opacity: .9;
@@ -652,7 +637,6 @@ html.prof-lock { overflow: hidden; }
 .s005-plane path { fill: rgba(255, 255, 255, .9); stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
 .s005-plane path + path { fill: none; stroke-width: 1; opacity: .7; }
 
-/* 档案头：立绘同款的白框与冰蓝错位投影 */
 .s005 .prof-code { color: rgba(90, 52, 74, .5); }
 .s005 .prof-name { color: var(--ink); text-shadow: 3px 3px 0 rgba(126, 203, 232, .38); }
 .s005 .prof-name em { color: rgba(90, 52, 74, .5); }
@@ -664,16 +648,13 @@ html.prof-lock { overflow: hidden; }
   position: relative; border: 4px solid #fff; background: #fff;
   box-shadow: 12px 14px 0 rgba(126, 203, 232, .3), 0 18px 45px -18px rgba(214, 120, 160, .45);
 }
-/* 电子幽灵的残影：极淡的扫描纹，随她走向真实而融化 */
 .s005 .prof-portrait::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(transparent 0 3px, rgba(126, 203, 232, .1) 3px 4px);
   opacity: calc(1 - var(--s005-p));
 }
-/* 幽灵的信号偶尔错位一下，又立刻归位 */
 .s005 .prof-portrait img { animation: s005-flicker 9s steps(1) infinite; }
 .s005 .prof-name { animation: s005-flicker 13s steps(1) -5s infinite; }
-/* 归航（触碰）时信号稳定下来，不再抖动 */
 .s005[data-signal="触碰"] .prof-portrait img,
 .s005[data-signal="触碰"] .prof-name { animation: none; }
 @keyframes s005-flicker {
@@ -683,14 +664,12 @@ html.prof-lock { overflow: hidden; }
   98.2% { transform: none; filter: none; opacity: 1; }
 }
 
-/* 接入行 */
 .s005 .prof-access {
   padding: 1.1rem 1.3rem;
   border: 1px dashed rgba(242, 153, 193, .55); background: rgba(255, 255, 255, .6);
   color: #b0688c;
 }
 
-/* 每一节：一封雪中的信笺 */
 .s005 .prof-doc section {
   margin: 2.7rem 0; padding: 2.7rem 1.8rem 1.4rem; position: relative;
   border: 1px solid rgba(242, 153, 193, .4); border-radius: 4px;
@@ -705,8 +684,7 @@ html.prof-lock { overflow: hidden; }
   content: "SNOW LETTER // 飞行雪绒"; position: absolute; right: 1.1rem; top: .95rem;
   font: .52rem/1 var(--font-tech); letter-spacing: .22em; color: rgba(90, 52, 74, .3);
 }
-/* 信笺解码入场：内容默认可见（开场由浮层整体淡入遮住首屏），滚入视野时叠加一次接收闪动。
-   动画用 backwards 填充，只在播放期间从 0 起，不改变结束态，任何未被观察到的段落都保持可见。 */
+/* 内容默认可见，滚入时叠加一次接收动画；backwards 填充只在播放期间生效，没被观察到的段落也保持可见 */
 .s005 .prof-doc section.is-received, .s005 .prof-doc .prof-sign.is-received {
   animation: s005-decode .8s ease-out backwards;
 }
@@ -731,7 +709,6 @@ html.prof-lock { overflow: hidden; }
 .s005 .prof-sign p { color: rgba(96, 54, 42, .82); }
 .s005 .prof-end { border-top-color: rgba(242, 153, 193, .4); color: rgba(90, 52, 74, .45); }
 
-/* 三形态：她内心世界的三块屏幕 */
 .s005-forms {
   display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: stretch;
   margin: 1.6rem 0 1.3rem;
@@ -756,7 +733,6 @@ html.prof-lock { overflow: hidden; }
   box-shadow: 0 0 8px rgba(126, 203, 232, .6);
 }
 
-/* 心形暖意计：右下角的玻璃糖果心，她递来的心随旅程被一点点焐暖 */
 .s005-heart {
   position: fixed; right: clamp(20px, 5vw, 64px); bottom: 12vh;
   z-index: 3; width: 62px; padding: 0; border: none; background: none; cursor: none;
@@ -770,12 +746,10 @@ html.prof-lock { overflow: hidden; }
 .s005-heart .hout { fill: rgba(255, 255, 255, .6); }
 .s005-heart .hline { fill: none; stroke: #f299c1; stroke-width: 1.7; stroke-linejoin: round; }
 .s005-heart .hgloss { fill: rgba(255, 255, 255, .75); }
-/* 暖意液面：随滚动进度自底部涨满 */
 .s005-heart .hfill {
   transform: translateY(calc((1 - var(--s005-p)) * 42px));
   transition: transform .25s ease-out;
 }
-/* 心旁的小星光，随暖意渐渐亮起 */
 .s005-heart::before, .s005-heart::after {
   position: absolute; font-size: .8rem; color: #f7a4c6;
   opacity: calc(var(--s005-p) * .95); pointer-events: none;
@@ -809,7 +783,6 @@ html.prof-lock { overflow: hidden; }
 .s005-heart.is-given em { opacity: 1; }
 .s005-heart:focus-visible { outline: 2px solid #e8699f; outline-offset: 6px; }
 
-/* 左下角案卷编号（竖排，替代旅程轨，把左侧留给雪与信笺） */
 .s005-case {
   position: fixed; left: 2.2vw; bottom: 4vh; z-index: 1; writing-mode: vertical-rl;
   font: .55rem/1 var(--font-tech); letter-spacing: .28em; color: rgba(214, 110, 150, .45);
@@ -830,7 +803,7 @@ html.prof-lock { overflow: hidden; }
 
 /* ---------- S-010 秧秧 · 双频率档案（气动⇄湮灭） ---------- */
 .prof-overlay.s010 { transition: opacity .36s ease, background-color .9s ease; }
-/* 两态都用不透明底色承接主题切换（渐变图像层只做半透明点缀，避免过渡期露出底下的观测墙） */
+/* 两态都用不透明底色承接切换，避免过渡期露出底下的观测墙 */
 .prof-overlay.s010.freq-aero {
   background-color: #e3f0ea;
   background-image:
@@ -845,7 +818,6 @@ html.prof-lock { overflow: hidden; }
     radial-gradient(55% 45% at 12% 90%, rgba(70, 60, 130, .28), transparent 70%);
 }
 .s010 .prof-doc { position: relative; z-index: 2; }
-/* 主题切换时的颜色过渡 */
 .s010 .prof-name, .s010 .prof-name em, .s010 .prof-code, .s010 .prof-back,
 .s010 .prof-h, .s010 .prof-doc p, .s010 .prof-doc p b, .s010 .prof-access,
 .s010 .prof-note, .s010 .prof-tagline, .s010 .prof-end, .s010 .prof-portrait,
@@ -853,7 +825,6 @@ html.prof-lock { overflow: hidden; }
   transition: color .7s ease, background-color .7s ease, border-color .7s ease, box-shadow .7s ease, text-shadow .7s ease;
 }
 
-/* 气动态：羽白青绿的亮色调覆盖 */
 .s010.freq-aero .prof-back { color: rgba(20,52,42,.6); }
 .s010.freq-aero .prof-back:hover { color: var(--accent); }
 .s010.freq-aero .prof-code { color: rgba(20,52,42,.55); }
@@ -874,7 +845,6 @@ html.prof-lock { overflow: hidden; }
 }
 .s010.freq-aero .prof-hero { border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
-/* 频率开关 */
 .s010-freq { display: flex; align-items: center; gap: .8rem; margin-top: 1.15rem; }
 .freq-cap { font-family: var(--font-tech); font-size: .62rem; letter-spacing: .3em; opacity: .55; }
 .s010.freq-aero .freq-cap { color: rgba(20,52,42,.7); }
@@ -905,7 +875,6 @@ html.prof-lock { overflow: hidden; }
 .s010.freq-havoc .freq-rail i { transform: translateX(36px); }
 .freq-rail:focus-visible, .freq-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* 声纹波形 */
 .s010-wave { display: flex; align-items: center; gap: 3px; height: 30px; margin-top: 1.1rem; max-width: 340px; }
 .s010-wave i {
   flex: 1; height: var(--h); border-radius: 2px;
@@ -918,7 +887,6 @@ html.prof-lock { overflow: hidden; }
   to   { transform: scaleY(1); opacity: 1; }
 }
 
-/* 飘羽背景层 */
 .s010-deco { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
 .s010-deco span {
   position: absolute; top: -6%; left: var(--x);
@@ -935,7 +903,6 @@ html.prof-lock { overflow: hidden; }
   100% { transform: translateY(114vh) translateX(-2vw) rotate(320deg); opacity: 0; }
 }
 
-/* 切换时的频率扫掠闪光 */
 .s010-sweep {
   position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0;
   background: linear-gradient(105deg, transparent 32%, color-mix(in srgb, var(--accent) 50%, #fff) 50%, transparent 68%);
@@ -950,7 +917,7 @@ html.prof-lock { overflow: hidden; }
 }
 
 /* ---------- S-001 守岸人 · 系统→星海渐变 ---------- */
-/* --p 为滚动进度 0→1：网格溶解、星空浮现、暖色上涌 */
+/* --p 为滚动进度 0→1 */
 .prof-overlay.s001 { --p: 0; background: #05070f; }
 .s001 .prof-doc { position: relative; z-index: 2; }
 
@@ -981,7 +948,6 @@ html.prof-lock { overflow: hidden; }
   opacity: var(--p);
 }
 
-/* 自我确认航程：系统不是背景，而是一层逐渐被生命穿透的壳 */
 .s001-tide {
   position: fixed; z-index: 4; left: 3.2rem; top: 50%; width: 72px;
   transform: translateY(-50%); color: rgba(158, 197, 242, .62);
@@ -1010,7 +976,6 @@ html.prof-lock { overflow: hidden; }
 .s001-nebula b:nth-child(2) { right: 0; transform: scaleX(-1) rotate(-24deg); }
 .s001-nebula span { position: absolute; left: 49%; top: 24%; width: 2%; height: 50%; background: linear-gradient(#fff, #9d8be8, transparent); box-shadow: 0 0 20px #c8b5ff; }
 
-/* 频率蝶：随观测进度沿海潮形轨迹引路，归岸时停驻 */
 .s001-guide-butterfly {
   --bf-x: 8vw; --bf-y: 22vh; --bf-r: 0deg;
   position: fixed; z-index: 5; left: 0; top: 0; width: 72px; pointer-events: none;
@@ -1031,7 +996,6 @@ html.prof-lock { overflow: hidden; }
 .s001-guide-butterfly.is-home img { animation-duration: 1.25s; }
 @keyframes s001drift { 0%,100% { transform: translateY(-5px); } 50% { transform: translateY(7px); } }
 
-/* 自检打字机 */
 .s001-boot {
   margin: 0 0 2.6rem; padding: 1.1rem 1.4rem; min-height: 10.5em;
   border: 1px solid rgba(90, 140, 230, .35);
@@ -1046,7 +1010,6 @@ html.prof-lock { overflow: hidden; }
 }
 @keyframes s001blink { 50% { opacity: 0; } }
 
-/* 档案头：扫描线冷色 */
 .s001 .prof-hero { position: relative; display: block; min-height: 0; overflow: hidden; padding-bottom: 0; gap: 0; border: 1px solid rgba(100, 145, 225, .28); background: rgba(4, 9, 22, .72); box-shadow: 0 34px 90px -55px rgba(83, 145, 255, .9); }
 .s001 .prof-portrait { position: relative; inset: auto; width: 100%; max-width: none; min-height: 0; aspect-ratio: 2400 / 1642; background: #020713; }
 .s001 .prof-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: saturate(.96) contrast(1.03); }
@@ -1055,7 +1018,6 @@ html.prof-lock { overflow: hidden; }
 .s001 .prof-id::before { content: "SELF / EXISTENCE CONFIRMED"; display: block; float: right; margin-top: .35rem; color: rgba(126, 181, 240, .52); font: .58rem/1 var(--font-tech); letter-spacing: .18em; }
 .s001 .prof-code::after { content: "  /  LIFEFORM STATUS: CONFIRMED"; color: #8cd7ff; }
 
-/* 两段被系统珍藏的图像记忆 */
 .s001-memory {
   position: relative; margin: 2rem -5vw 1rem; overflow: hidden;
   border: 1px solid rgba(137, 175, 242, .3); background: #071020;
@@ -1092,7 +1054,7 @@ html.prof-lock { overflow: hidden; }
 }
 .s001 .prof-name { font-family: var(--font-tech); letter-spacing: .14em; }
 
-/* 阶段一（1–2 章）：终端面板 */
+/* 阶段一（1–2 章） */
 .s001 .prof-doc section:nth-of-type(-n+2) {
   border: 1px solid rgba(90, 140, 230, .3);
   background: rgba(8, 14, 30, .55);
@@ -1104,7 +1066,7 @@ html.prof-lock { overflow: hidden; }
 .s001 .prof-doc section:nth-of-type(-n+2) .prof-h::before { content: "> "; color: #5a8ce6; }
 .s001 .prof-doc section:nth-of-type(-n+2) p { color: #9fb6d8; }
 
-/* 阶段二（3–4 章）：边框软化，蓝转紫 */
+/* 阶段二（3–4 章） */
 .s001 .prof-doc section:nth-of-type(n+3):nth-of-type(-n+4) {
   border: 1px solid rgba(150, 140, 220, .22); border-radius: 12px;
   background: rgba(16, 16, 38, .4);
@@ -1113,7 +1075,7 @@ html.prof-lock { overflow: hidden; }
 .s001 .prof-doc section:nth-of-type(n+3):nth-of-type(-n+4) .prof-h { color: #d5cdf0; }
 .s001 .prof-doc section:nth-of-type(n+3):nth-of-type(-n+4) p { color: #b3accf; }
 
-/* 阶段三（5 章起）：无框星空，宋体变暖 */
+/* 阶段三（5 章起） */
 .s001 .prof-doc section:nth-of-type(n+5) { border: none; background: transparent; padding: .4rem 0 0; }
 .s001 .prof-doc section:nth-of-type(n+5) .prof-h {
   font-family: "Songti SC", "STSong", serif; font-size: 1.5rem; letter-spacing: .16em;
@@ -1126,7 +1088,6 @@ html.prof-lock { overflow: hidden; }
   color: #cfc2de;
 }
 
-/* 签名区：最暖处，落一只光蝶 */
 .s001 .prof-sign {
   position: relative; border: none; border-left: none; border-radius: 16px;
   background: linear-gradient(160deg, rgba(120, 80, 180, .18), rgba(220, 120, 170, .10));
@@ -1159,7 +1120,6 @@ html.prof-lock { overflow: hidden; }
 }
 .s008 .prof-doc { position: relative; z-index: 2; }
 
-/* 档案头：拍立得 + 喷漆大字 */
 .s008 .prof-hero { border-bottom: none; position: relative; padding-bottom: 2.8rem; }
 .s008 .prof-hero::after {
   content: ""; position: absolute; left: 0; right: 14%; bottom: 0; height: 7px; border-radius: 4px;
@@ -1210,7 +1170,6 @@ html.prof-lock { overflow: hidden; }
   text-shadow: 0 0 14px rgba(53,200,216,.4);
 }
 
-/* 章节 = 贴在墙上的海报 */
 .s008 .prof-doc section {
   margin-top: 3.2rem; padding: 1.7rem 1.9rem 1.2rem;
   background: #f6f1e4;
@@ -1241,7 +1200,6 @@ html.prof-lock { overflow: hidden; }
   box-shadow: 0 10px 26px -10px rgba(0,0,0,.5);
 }
 
-/* 守岸人签名 = 墙上的喷漆板 */
 .s008 .prof-sign {
   background: transparent;
   border: 2px dashed rgba(232,200,79,.5); border-left: 2px dashed rgba(232,200,79,.5);
@@ -1257,7 +1215,6 @@ html.prof-lock { overflow: hidden; }
 .s008 .prof-back { color: rgba(242,237,224,.65); }
 .s008 .prof-back:hover { color: #35c8d8; }
 
-/* 喷漆斑、猫猫头、墙角签名 */
 .s008-deco { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
 .s008-deco span {
   position: absolute; left: var(--x); top: var(--y);
@@ -1311,7 +1268,6 @@ html.prof-lock { overflow: hidden; }
 .s009 .prof-back { color: var(--s009-ink-soft); }
 .s009 .prof-back:hover { color: var(--s009-margin); }
 
-/* 档案头：登记封面 —— 值守铭牌 + 贴入的证件照 */
 .s009 .prof-hero {
   align-items: center; gap: clamp(1.8rem, 4vw, 3.2rem);
   padding: 1.7rem 1.9rem 2.5rem; margin-bottom: 1.2rem;
@@ -1357,7 +1313,6 @@ html.prof-lock { overflow: hidden; }
   border-top: 1px solid rgba(44,33,21,.18); border-bottom: 1px solid rgba(44,33,21,.18);
 }
 
-/* 章节：连续翻过的值守日志页 */
 .s009 .prof-doc section {
   position: relative; margin-top: 3rem; padding-top: 1.4rem;
   border-top: 1px solid rgba(44,33,21,.22);
@@ -1381,7 +1336,6 @@ html.prof-lock { overflow: hidden; }
   font-family: "FangSong", "STFangsong", serif;
 }
 
-/* 告解 / 赦罪：化作灯塔的官方光特性铭牌，而非印记贴纸 */
 .s009-characteristic {
   display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
   align-items: stretch; gap: 1.2rem; margin: 2rem 0 1.6rem;
@@ -1401,7 +1355,6 @@ html.prof-lock { overflow: hidden; }
 .s009-characteristic-mid span { width: 1px; flex: 1; background: rgba(44,33,21,.2); }
 .s009-characteristic-mid i { margin: .5rem 0; font: .6rem/1 var(--font-tech); font-style: normal; letter-spacing: .2em; color: rgba(44,33,21,.4); writing-mode: vertical-rl; }
 
-/* 秘密：从盖印记录切换成塞在日志背后的私人便签 */
 .s009 .prof-sign {
   max-width: 32rem; margin: 4rem auto 0; padding: 1.6rem 1.8rem;
   background: #f7f1de; border: 1px solid rgba(44,33,21,.16);
@@ -1417,7 +1370,6 @@ html.prof-lock { overflow: hidden; }
 .s009 .prof-end { color: rgba(44,33,21,.4); border-top-color: rgba(44,33,21,.18); }
 .s009 .prof-end b { color: var(--s009-brass); }
 
-/* 装订线、灯束扫描与固定的海况铭牌 */
 .s009-deco { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .s009-margin-rule {
   position: absolute; left: clamp(2.6rem, 9vw, 6.4rem); top: 0; bottom: 0; width: 1px;
@@ -1446,7 +1398,6 @@ html.prof-lock { overflow: hidden; }
   font-family: var(--font-tech); font-size: .56rem; letter-spacing: .3em; color: rgba(44,33,21,.32);
 }
 
-/* 固定在页面右侧的值守进度：交班 → 值守 → 裁光 → 封卷 */
 .s009-watch {
   position: fixed; right: clamp(18px, 3vw, 46px); top: 50%; translate: 0 -50%;
   display: flex; flex-direction: column; align-items: center; gap: .8rem;
@@ -1482,7 +1433,6 @@ html.prof-lock { overflow: hidden; }
   .s009-characteristic-mid i { writing-mode: horizontal-tb; margin: 0 .6rem; }
 }
 
-/* 频率分段显隐 + 提示行 */
 .s010.freq-aero  .s010-part[data-freq="havoc"] { display: none; }
 .s010.freq-havoc .s010-part[data-freq="aero"]  { display: none; }
 .prof-doc p.s010-hint {
@@ -1490,7 +1440,7 @@ html.prof-lock { overflow: hidden; }
   letter-spacing: .08em; color: var(--accent); opacity: .9;
 }
 
-/* 观测墙卡片 hover：信号撕裂（card-fx 以 --photo 叠一层错位残影） */
+/* card-fx 以 --photo 叠一层错位残影 */
 .subject-card.fx-glitch .card-fx {
   background: var(--photo) center top / cover;
   mix-blend-mode: screen;
@@ -1504,7 +1454,7 @@ html.prof-lock { overflow: hidden; }
 }
 
 /* ---------- S-006 达妮娅 · 布景与幻灭（梦境星海舞台） ---------- */
-/* --s006-surge 为幻灭潮：读到海啸级威胁时涌起，读过后梦重新合拢 */
+/* --s006-surge 为幻灭潮强度 */
 .prof-overlay.s006 {
   --s006-surge: 0;
   --dream: #8f7bd8; --void: #e05ad8;
@@ -1522,7 +1472,6 @@ html.prof-lock { overflow: hidden; }
 .s006 .prof-doc { position: relative; z-index: 2; }
 .s006 .prof-access { color: color-mix(in srgb, #b9a4ff 58%, #8089a8); }
 
-/* 梦境装饰层：玻璃泡泡上浮 + 星芒闪烁 */
 .s006-deco { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .s006-deco > span {
   position: absolute; left: var(--x); bottom: -60px;
@@ -1551,7 +1500,6 @@ html.prof-lock { overflow: hidden; }
   50% { opacity: .9; transform: scale(1); }
 }
 
-/* 纸片小人：门后那串剪影，幻灭时被点亮 */
 .s006-garland {
   position: absolute; display: flex; gap: 6px;
   opacity: calc(.3 + var(--s006-surge) * .6);
@@ -1565,7 +1513,6 @@ html.prof-lock { overflow: hidden; }
 .s006-garland--bl { left: -18px; bottom: 11vh; transform: rotate(-24deg); }
 .s006-garland--tr { right: -14px; top: 12vh; transform: rotate(-18deg); }
 
-/* 锁链：幻灭潮涌起时才显形 */
 .s006-chain {
   position: absolute; top: 0; height: 100%; width: clamp(50px, 6vw, 90px);
   opacity: calc(var(--s006-surge) * .8);
@@ -1577,7 +1524,6 @@ html.prof-lock { overflow: hidden; }
   filter: drop-shadow(0 0 6px rgba(224, 90, 216, .6));
 }
 
-/* 电影画幅：让整片梦境星海进入第一眼 */
 .s006 .prof-hero {
   display: block; min-height: 500px; padding: 0; margin-bottom: 3rem; position: relative; overflow: hidden;
   border: 1px solid rgba(143, 123, 216, .35); border-radius: 14px;
@@ -1597,7 +1543,6 @@ html.prof-lock { overflow: hidden; }
 .s006 .prof-tagline { color: rgba(232, 226, 250, .78); }
 .s006 .prof-author { color: rgba(226, 222, 246, .42); }
 
-/* 每一节：一块悬在星海里的梦境布景 */
 .s006 .prof-doc section {
   margin: 2.8rem 0; padding: 1.9rem 1.9rem 1.4rem; position: relative;
   border: 1px solid rgba(143, 123, 216, .3); border-radius: 18px;
@@ -1623,7 +1568,6 @@ html.prof-lock { overflow: hidden; }
 .s006 .prof-sign { border-radius: 14px; }
 .s006 .prof-end { border-top-color: rgba(143, 123, 216, .25); }
 
-/* 威胁评级印章 */
 .s006-stamp {
   display: inline-block; margin: .3rem 0 1.2rem; padding: .55rem .95rem;
   border: 2px solid rgba(242, 107, 216, .65); border-radius: 4px;
@@ -1637,7 +1581,6 @@ html.prof-lock { overflow: hidden; }
   50% { opacity: 1; }
 }
 
-/* 双形态：布景之形 ⇄ 幻灭之形 */
 .s006-forms { display: grid; grid-template-columns: 1fr 42px 1fr; align-items: stretch; margin: 1.5rem 0 1.4rem; }
 .s006-forms > div { padding: 1rem .9rem 1.05rem; text-align: center; border-radius: 14px; }
 .s006-forms span { font: .55rem/1 var(--font-tech); letter-spacing: .24em; }
@@ -1658,7 +1601,6 @@ html.prof-lock { overflow: hidden; }
   animation: s006-twinkle 2.6s ease-in-out infinite; --dl: 0s;
 }
 
-/* 睡眠监测：一路熟睡，幻灭时猛地睁眼，结尾又睡回去 */
 .s006-sleep {
   position: fixed; right: clamp(20px, 5vw, 64px); bottom: 11vh; z-index: 3;
   display: flex; flex-direction: column; align-items: center; gap: .5rem;
@@ -1710,7 +1652,6 @@ html.prof-lock { overflow: hidden; }
   .s006-forms > i { height: 32px; }
 }
 
-/* 观测墙卡片 hover：梦境泡泡上浮 */
 .subject-card.fx-bubble .card-fx {
   background-image:
     radial-gradient(circle at 18% 88%, rgba(255, 255, 255, .75) 2px, rgba(190, 220, 255, .25) 5px, transparent 7px),
@@ -1728,7 +1669,7 @@ html.prof-lock { overflow: hidden; }
 }
 
 /* ---------- S-007 西格莉卡 · 昭日 · 破晓（天色随滚动渐亮） ---------- */
-/* --s007-p 为滚动进度：黎明前 → 晨光漫页；--s007-veil 为逆风乌云 */
+/* --s007-p 为滚动进度；--s007-veil 为逆风乌云 */
 .prof-overlay.s007 {
   --s007-p: 0; --s007-veil: 0;
   --aero: #4fd6a0; --dawn: #ffd28a; --ink: #2b3f38;
@@ -1737,7 +1678,6 @@ html.prof-lock { overflow: hidden; }
     radial-gradient(70% 55% at 76% 8%, rgba(79, 214, 160, .14), transparent 70%),
     radial-gradient(60% 45% at 14% 86%, rgba(255, 190, 110, .12), transparent 72%);
 }
-/* 晨光层：随滚动亮起来，昭日时漫满整页 */
 .prof-overlay.s007::before {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
@@ -1747,7 +1687,6 @@ html.prof-lock { overflow: hidden; }
 }
 .s007 .prof-doc { position: relative; z-index: 2; }
 
-/* 升起的太阳 */
 .s007-sun {
   position: fixed; left: 50%; translate: -50% 0; z-index: 0; pointer-events: none;
   width: 62vmin; height: 62vmin; border-radius: 50%;
@@ -1757,7 +1696,6 @@ html.prof-lock { overflow: hidden; }
   opacity: calc(.4 + var(--s007-p) * .6);
 }
 
-/* 风与符文的装饰层 */
 .s007-deco { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .s007-wind { position: absolute; inset: 0; width: 100%; height: 100%; }
 .s007-wind path {
@@ -1767,7 +1705,6 @@ html.prof-lock { overflow: hidden; }
 .s007-wind path:nth-child(2) { animation-duration: 12s; animation-delay: -4s; opacity: .7; }
 .s007-wind path:nth-child(3) { animation-duration: 15s; animation-delay: -8s; opacity: .5; }
 @keyframes s007-windflow { to { stroke-dashoffset: -256; } }
-/* 悬浮的罗伊符文：解译段一起亮起 */
 .s007-deco .r {
   position: absolute; left: var(--x); top: var(--y);
   font-size: calc(1.1rem * var(--sc)); text-decoration: none; font-style: normal;
@@ -1782,7 +1719,6 @@ html.prof-lock { overflow: hidden; }
 .s007[data-sun="解译"] .s007-deco .r {
   color: #8fe8c0; text-shadow: 0 0 16px rgba(110, 240, 180, .85);
 }
-/* 乘风的叶 */
 .s007-deco .lf {
   position: absolute; left: -6vw; top: var(--y);
   width: calc(15px * var(--s)); color: #7ecfa8; opacity: 0;
@@ -1800,7 +1736,6 @@ html.prof-lock { overflow: hidden; }
 }
 .s007-deco .gust-leaf { position: absolute; left: 0; top: 0; width: 17px; color: #6ecb9e; }
 
-/* 逆风乌云：全力之下的段落，压过来遮住太阳 */
 .s007-veil {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: multiply;
   background:
@@ -1810,7 +1745,6 @@ html.prof-lock { overflow: hidden; }
   opacity: calc(var(--s007-veil) * .82); transition: opacity .2s linear;
 }
 
-/* 档案头（黎明前的暗色天空下） */
 .s007 .prof-name { text-shadow: 0 0 30px rgba(79, 214, 160, .45), 0 0 60px rgba(255, 200, 120, .3); }
 .s007 .prof-portrait {
   border-color: rgba(200, 240, 220, .55);
@@ -1818,7 +1752,6 @@ html.prof-lock { overflow: hidden; }
 }
 .s007 .prof-hero { border-bottom-color: rgba(79, 214, 160, .4); }
 
-/* 每一节：黎明里亮着灯的晨读笺 */
 .s007 .prof-doc section {
   margin: 2.8rem 0; padding: 2.5rem 1.8rem 1.4rem; position: relative;
   border: 1px solid rgba(120, 190, 160, .5); border-radius: 8px;
@@ -1851,7 +1784,6 @@ html.prof-lock { overflow: hidden; }
 .s007 .prof-end { border-top-color: rgba(43, 63, 56, .25); color: rgba(43, 63, 56, .55); }
 .s007 .prof-end b { color: #c77c1f; }
 
-/* 符文石牌：悬停或行至解译段，语义显现 */
 .s007-runes { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.4rem 0 1.2rem; }
 .s007-runes .rn {
   flex: 1; min-width: 68px; text-align: center; padding: .8rem .4rem .65rem;
@@ -1870,7 +1802,6 @@ html.prof-lock { overflow: hidden; }
 }
 .s007-runes .rn:hover small, .s007[data-sun="解译"] .s007-runes .rn small { opacity: 1; transform: none; }
 
-/* 日晷：太阳沿地平弧爬升；点一下，唤一阵风 */
 .s007-dial {
   position: fixed; right: clamp(20px, 5vw, 64px); bottom: 11vh; z-index: 3;
   display: flex; flex-direction: column; align-items: center; gap: .45rem;
@@ -1893,7 +1824,6 @@ html.prof-lock { overflow: hidden; }
 .s007[data-sun="破云"] .s007-phase, .s007[data-sun="昭日"] .s007-phase { color: #d8942c; text-shadow: 0 0 12px rgba(255, 200, 110, .55); }
 .s007-dial:focus-visible { outline: 2px solid var(--aero); outline-offset: 6px; }
 
-/* 开场破晓：暗 → 地平线亮起 → 日冕破出 → 金光一闪 */
 .s007-intro {
   position: fixed; inset: 0; z-index: 6; pointer-events: none;
   background: radial-gradient(80% 70% at 50% 40%, #071013, #04080a);
@@ -1931,7 +1861,6 @@ html.prof-lock { overflow: hidden; }
   .s007-wind { display: none; }
 }
 
-/* 观测墙卡片 hover：一阵掠过的风 */
 .subject-card.fx-gust .card-fx {
   background: repeating-linear-gradient(105deg, transparent 0 34px, rgba(255, 255, 255, .3) 34px 37px, transparent 37px 92px);
   mix-blend-mode: screen; transition: opacity .4s;
@@ -1951,7 +1880,7 @@ html.prof-lock { overflow: hidden; }
   .subjects-kicker { letter-spacing: .3em; font-size: .64rem; }
   .subjects-heading { letter-spacing: .14em; }
   .subjects-desc { max-width: 100%; line-height: 1.8; }
-  /* 爱弥斯入侵彩蛋：不再绝对定位压住标题，落回标题下方 */
+  /* 入侵彩蛋：不再绝对定位压住标题 */
   .aimi-tag {
     position: static;
     margin-top: 1.9rem;
@@ -1960,9 +1889,7 @@ html.prof-lock { overflow: hidden; }
   .aimi-meta { text-align: left; }
 }
 
-/* ---------- S-015 清宵 · 七弦档案 ----------
-   整份档案是一张横陈的琴：墨蓝夜色为底，月白字骨，冰蓝剑光，旧金只作徽。
-   「弦」章琴区可拨；「剑」章飞剑随指针；「魔」章指针显影心魔；「夜」章灯暖。 */
+/* ---------- S-015 清宵 · 七弦档案 ---------- */
 .prof-overlay.s015 {
   --qx-hero: 0;
   --qx-ye: 0;
@@ -1996,7 +1923,6 @@ html.prof-lock { overflow: hidden; }
 .qx-sky { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .qx-dossier { position: relative; z-index: 2; }
 
-/* 通用字体层级 */
 .qx-kicker {
   margin: 0 0 1.3rem; color: var(--qx-ice);
   font: .78rem/1.2 var(--qx-fang); letter-spacing: .28em;
@@ -2030,11 +1956,10 @@ html.prof-lock { overflow: hidden; }
 .qx-hero-sound:hover { color: var(--qx-moon); }
 .qx-hero-sound:focus-visible { outline: 1px solid var(--qx-moon); outline-offset: 3px; }
 
-/* 段落浮现 */
 .qx-in { opacity: 0; translate: 0 26px; transition: opacity .9s ease, translate 1s cubic-bezier(.16,1,.3,1); }
 .qx-in.is-in { opacity: 1; translate: 0 0; }
 
-/* ── 启：首屏 ── */
+/* ── 启 ── */
 .qx-hero {
   position: relative; isolation: isolate; min-height: 100svh; overflow: hidden;
   background:
@@ -2069,7 +1994,7 @@ html.prof-lock { overflow: hidden; }
   opacity: 0; transition: opacity 1.4s ease .2s;
 }
 .s015[data-qx="xian"] .qx-strings, .s015[data-qx="ming"] .qx-strings { opacity: 1; }
-/* 深底上最稳的读法是反过来：浅底深字。暗底描边字在剑雨里怎么调都糊 */
+/* 深底上用浅底深字：暗底描边字在剑雨里会糊 */
 .qx-keycap {
   fill: rgba(236,228,211,.9); stroke: rgba(255,255,255,.35); stroke-width: 1;
   filter: drop-shadow(0 2px 7px rgba(0,0,0,.6));
@@ -2080,7 +2005,6 @@ html.prof-lock { overflow: hidden; }
   text-anchor: middle; dominant-baseline: central; user-select: none;
   transition: fill .45s ease;
 }
-/* 按下时转成金色键帽 */
 .qx-keyg.is-hit .qx-keycap { fill: #f0c86a; transition: none; }
 .qx-keyg.is-hit .qx-key { fill: #2a1c05; transition: none; }
 .qx-string {
@@ -2135,9 +2059,8 @@ html.prof-lock { overflow: hidden; }
 @keyframes qx-drop { 0% { transform: scaleY(0); transform-origin: top; } 60% { transform: scaleY(1); transform-origin: top; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
 /* ── 章节骨架 ── */
-/* margin 必须清零：档案基础样式里 .prof-overlay section 带 2.6rem 上边距，
-   留缝会让固定在底层的剑阵画布从章节之间透出来，成一条横贯全屏的亮带 */
-.s015 .qx-act { margin: 0; } /* 压过 .prof-overlay section 的 2.6rem，选择器要够重 */
+/* margin 必须清零：.prof-overlay section 的 2.6rem 上边距会让底层剑阵画布从章节之间透出一条亮带 */
+.s015 .qx-act { margin: 0; }   /* 选择器要够重才能压过 .prof-overlay section */
 .qx-act {
   position: relative; min-height: 100svh;
   padding: clamp(6rem, 12vh, 9rem) clamp(2.5rem, 7vw, 7rem);
@@ -2160,7 +2083,7 @@ html.prof-lock { overflow: hidden; }
 .qx-whisper p { margin: .8rem 0 .5rem; color: inherit; font: 1.08rem/1.8 var(--qx-fang); }
 .qx-whisper cite { color: rgba(184,206,224,.7); font: .86rem/1.75 var(--qx-fang); font-style: normal; }
 
-/* ── 名：题跋 ── */
+/* ── 名 ── */
 .qx-act--ming {
   background: linear-gradient(180deg, transparent, rgba(7,26,44,.55) 40%, transparent);
 }
@@ -2169,7 +2092,7 @@ html.prof-lock { overflow: hidden; }
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 5rem); align-items: center;
 }
-/* 竖排：块方向为右→左，每条自成一列，过长的自动折成下一列 */
+/* 竖排：块方向右→左，过长自动折成下一列 */
 .qx-plate {
   writing-mode: vertical-rl; text-orientation: mixed;
   height: clamp(24rem, 58vh, 32rem); justify-self: end;
@@ -2187,8 +2110,8 @@ html.prof-lock { overflow: hidden; }
 }
 .qx-plate p:first-child span { color: var(--qx-moon); font-size: 1.05rem; font-family: var(--qx-serif); }
 
-/* ── 弦：正文左、琴区右；窄屏顺序下排，琴弦始终避开文字。 ── */
-/* 琴区与正文共同分配横向空间，不再受通用侧栏 18rem 的宽度限制。 */
+/* ── 弦：窄屏下排，琴弦始终避开文字 ── */
+/* 不受通用侧栏 18rem 宽度限制 */
 .qx-act--xian { grid-template-columns: minmax(3rem, 5rem) minmax(0, 1fr) minmax(0, 1.15fr); }
 .qx-listen-aside { min-width: 0; width: 100%; align-self: center; }
 .qx-listen-aside .qx-whisper { grid-column: auto; max-width: none; margin: 0; }
@@ -2196,7 +2119,7 @@ html.prof-lock { overflow: hidden; }
 .qx-listen-aside .qx-hint { display: flex; flex-wrap: wrap; margin: 0 !important; letter-spacing: .08em; }
 .qx-listen-aside .qx-hero-sound { margin-left: 0; }
 
-/* ── 剑：飞剑随心 ── */
+/* ── 剑 ── */
 .qx-act--jian { min-height: 108svh; cursor: none; }
 .qx-act--jian .qx-act-copy {
   position: relative; padding: 1.5rem 0;
@@ -2205,7 +2128,7 @@ html.prof-lock { overflow: hidden; }
   content: ""; position: absolute; inset: -2rem -3rem; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 60% at 50% 50%, rgba(4,16,28,.86), rgba(4,16,28,.35) 70%, transparent);
 }
-/* 竖排容器里 flex 主轴是纵向，要横着排列需 column（块方向：右→左） */
+/* 竖排容器里 flex 主轴是纵向，横排需 column */
 .qx-moves {
   align-self: center; writing-mode: vertical-rl; height: 18rem;
   display: flex; flex-direction: column; gap: 1.6rem; margin: 0; justify-self: start;
@@ -2217,7 +2140,7 @@ html.prof-lock { overflow: hidden; }
 }
 .qx-moves p:first-child b { color: var(--qx-ice); }
 
-/* ── 魔：心魔显影 ── */
+/* ── 魔 ── */
 .qx-act--mo {
   grid-template-columns: minmax(4rem, 6rem) minmax(0, 24rem) minmax(0, 40rem);
   min-height: 108svh;
@@ -2237,7 +2160,6 @@ html.prof-lock { overflow: hidden; }
 }
 .qx-demon-self { filter: saturate(.86) brightness(.9); }
 .qx-demon-shadow {
-  /* 底片式反相后压成残红单色：亮处转暗、暗处泛红，是她压了百年的那一面 */
   filter: grayscale(1) invert(1) contrast(1.2) brightness(.72) sepia(1) hue-rotate(-56deg) saturate(2.6);
   clip-path: circle(0px at var(--mx) var(--my));
   transition: clip-path .55s cubic-bezier(.16,1,.3,1);
@@ -2271,8 +2193,7 @@ html.prof-lock { overflow: hidden; }
 .qx-whisper--mo::before { color: var(--qx-ember); }
 .qx-whisper--mo p { font-family: var(--qx-serif); font-size: 1.32rem; letter-spacing: .06em; }
 
-/* ── 众：借剑 ── */
-/* 众：整片视口留给侧视布阵——标题在天上，正文与借剑三方压在底部山脊的暗处 */
+/* ── 众 ── */
 .qx-replay {
   margin-left: 1rem; padding: .3rem .9rem; min-height: 32px;
   border: 1px solid rgba(211,177,111,.5); border-radius: 0; background: rgba(4,16,28,.5);
@@ -2284,7 +2205,6 @@ html.prof-lock { overflow: hidden; }
 
 .qx-act--zhong {
   min-height: 100svh; cursor: none; text-align: left;
-  /* 剑阵完整显现，只在底端轻收进夜色；文字本身用字影保持清晰。 */
   background: linear-gradient(180deg, transparent 76%, rgba(4,16,28,.72) 100%);
   grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); grid-template-rows: auto 1fr auto;
   align-items: end; padding-top: clamp(4.5rem, 9vh, 6rem); padding-bottom: clamp(5.5rem, 10vh, 7rem);
@@ -2310,8 +2230,8 @@ html.prof-lock { overflow: hidden; }
 }
 .qx-lend p:nth-child(2) b { color: var(--qx-gold); }
 
-/* ── 夜：师徒 ── */
-/* 图里清宵在左半抚琴、漂泊者在右——文字放右侧，把她留在画面里 */
+/* ── 夜 ── */
+/* 清宵在图的左半，文字放右侧 */
 .qx-act--ye {
   min-height: 100svh; overflow: hidden; isolation: isolate;
   grid-template-columns: minmax(0, 1fr) minmax(0, 38rem);
@@ -2433,7 +2353,7 @@ html.prof-lock { overflow: hidden; }
   .qx-hero-scroll { display: none; }
   .qx-strings { opacity: .6; }
   .qx-listen-aside { margin-top: 2.5rem; }
-  /* 底部 6.5rem 给固定的七徽让位 */
+  /* 底部给固定的七徽让位 */
   .qx-act, .qx-act--mo, .qx-act--ye { display: block; min-height: 0; padding: 5.5rem 1.5rem 6.5rem; }
   .qx-act-num { writing-mode: initial; margin-bottom: 2.2rem; }
   .qx-act-num::after { display: none; }
@@ -2469,8 +2389,7 @@ html.prof-lock { overflow: hidden; }
   .qx-demon.is-auto .qx-demon-shadow { animation: none; clip-path: inset(0 0 0 50%); }
 }
 
-/* ── S-003 莫宁 · 专武「宙算仪轨」开场（src/mornye-intro.js）──
-   z-index 200：盖住档案浮层(120)与各视图，低于自定义光标(9999) */
+/* ── S-003 莫宁开场（src/mornye-intro.js）：z-index 200 盖住档案浮层(120)，低于自定义光标(9999) ── */
 .mornye-intro {
   position: fixed; inset: 0; z-index: 200;
   background: #030208;

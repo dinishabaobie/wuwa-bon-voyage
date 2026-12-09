@@ -1,6 +1,5 @@
-/* 群像关系看板 —— 移植自黑海岸项目，适配泰提斯终端视觉 */
+/* 群像关系看板 */
 
-/* 顶部标题 */
 .rel-head {
   position: fixed; top: clamp(1.1rem, 3.5vh, 2rem); left: 0; right: 0; z-index: 3;
   text-align: center; pointer-events: none;
@@ -28,7 +27,6 @@
   color: rgba(232,233,242,.4);
 }
 
-/* 分栏看板：横向滚动 */
 .board-wrap {
   position: fixed; inset: 0; z-index: 1;
   overflow: auto;

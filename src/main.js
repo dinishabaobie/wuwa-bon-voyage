@@ -8,14 +8,11 @@ import { TIMELINE_EVENTS } from './timeline.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
-// 关闭浏览器的滚动位置恢复：避免刷新后停留在原滚动位置，
-// 导致开场结束、点击进入时不在顶部而是落到刷新前的中途位置。
+// 关闭滚动位置恢复：否则刷新后点击进入时会落在上次的滚动位置
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 window.scrollTo(0, 0)
 
-// ============================================================
-// 章节数据 —— 文案、配色、照片都在这里改
-// ============================================================
+// 章节数据：文案、配色、照片
 const CHAPTERS = [
   {
     id: 'v30', num: '3.0', ver: '1.0', title: '一切开始的地方',
@@ -90,7 +87,6 @@ const CHAPTERS = [
     ],
     statusDesc: '冰原地表是拉海洛之上的罗伊冰原地表，也曾是罗伊人世代游牧的寒带峡湾故土——直到第一次悲鸣引发地磁极变，它才被冻成隔开地下文明与外界的极寒边境。如今这里是浮出地表的监测前线：联运椎骨连通上下，海维夏在地表盯着炉芯，虚质磁暴之下，唯有带上拉贝尔磁带方能前行。拉海洛的危机，在这里第一次露出地表。',
     keeper: '冰原地表是这趟航程里风雪最大的一段——也是罗伊人失落的故土。漂泊者一路追索到这片地表，在隧者与炉芯核心的尽头，与养女爱弥斯，完成了那场跨越十年的告别。',
-    // 粉色取自爱弥斯的发色，底色是同一色相压暗的深玫瑰
     bg: '#22101a', accent: '#e59abb', photo: 'photos/3-4-farewell.jpg', figFull: true,
   },
   {
@@ -120,7 +116,7 @@ const CHAPTERS = [
 ]
 
 const HERO = { bg: '#05060f', accent: '#8b9aff' }
-// 开场「Ver 1.0 — x.x」的终点跟着航程纪年（timeline.js）最新一条走，加了新版本这里自动更新
+// 开场终点版本取 timeline.js 最新一条
 const LATEST_VERSION = TIMELINE_EVENTS[TIMELINE_EVENTS.length - 1].version
 const ENDING = {
   bg: '#04050c', accent: '#cdd3ff', photo: 'photos/ending.jpg',
@@ -138,9 +134,7 @@ const REGION_LABELS = {
   anyuan: '黯原',
 }
 
-// ============================================================
 // 工具
-// ============================================================
 function splitChars(el) {
   const text = el.textContent
   el.textContent = ''
@@ -152,9 +146,7 @@ function splitChars(el) {
   })
 }
 
-// ============================================================
 // 渲染 DOM
-// ============================================================
 const app = document.getElementById('app')
 
 app.innerHTML = `
@@ -183,13 +175,11 @@ app.innerHTML = `
       </footer>
     </div>
   </section>
-  <!-- 黑海岸：全息颗粒地图（src/black-shores/holo.js，滚到附近时才加载） -->
   <section class="chapter-holo" id="black-shores" data-bg="#03060c" data-accent="${HERO.accent}" data-nav="black-shores" aria-label="黑海岸"></section>
   ${CHAPTERS.map((c) => `
     ${(() => {
       const region = REGION_LABELS[c.num] || c.num
       const dossierId = c.ver || (/^\d/.test(c.num) ? c.num : region.slice(0, 4))
-      // 标题部分（档案/坐标/EN/标题/简介）
       const headTitle = `
         <div class="ch-dossier">
           <span class="dossier-code">档案 R-${dossierId}</span>
@@ -200,7 +190,6 @@ app.innerHTML = `
         <p class="ch-kicker">${c.en}</p>
         <h2 class="ch-title">${c.title}</h2>
         ${c.desc ? `<p class="ch-desc">${c.desc}</p>` : ''}`
-      // 状态部分（区域状态/指标/状态描述）
       const headStatus = c.status ? `
         <div class="ch-status">
           <span class="ch-status-tag">区域状态</span>
@@ -214,7 +203,7 @@ app.innerHTML = `
       const wide = c.wide ? `<figure class="ch-wide"><img src="${c.wide}" alt="${c.wideAlt || c.title}" loading="lazy" /></figure>` : ''
       const cls = `chapter${c.bigFig ? ' chapter--bigfig' : ''}${c.figFull ? ' chapter--figfull' : ''}`
       const verNum = `<div class="ver-num" aria-hidden="true">${region}</div>`
-      // figFull：标题整行在上；下方两栏＝左「区域状态/指标/描述」、右「守岸人附注+群像」（与区域状态顶端对齐）；大图全幅在下
+      // figFull：标题整行在上，下方左右两栏，大图全幅在最下
       const inner = c.figFull
         ? `${verNum}<div class="ch-text figfull-head">${headTitle}</div>
            <div class="figfull-cols"><div class="figfull-status">${headStatus}</div><aside class="ch-aside">${keeper}${cast}</aside></div>
@@ -232,9 +221,7 @@ app.innerHTML = `
   </section>
 `
 
-// 黑海岸全息：离这一屏还有一屏距离时才下载 three.js 和颗粒数据
-// 进入首页、首屏入场动画播完后才开始盯：解析几十万颗粒很吃主线程，不能和开场动画抢。
-// 不支持 WebGL2（three.js 建上下文失败会报错）或自动化测试浏览器里不挂载。
+// 黑海岸全息：进入首页后再按需加载（解析颗粒很吃主线程，不能和开场动画抢）；无 WebGL2 或自动化测试浏览器里不挂载
 let holoArmed = false
 function armHolo() {
   if (holoArmed) return
@@ -276,18 +263,16 @@ timeline.innerHTML = navSections
   })
   .join('')
 
-// ============================================================
-// Lenis 丝滑滚动 + ScrollTrigger 同步
-// ============================================================
+// Lenis 平滑滚动 + ScrollTrigger 同步
 const lenis = new Lenis({
   duration: 1.35,
   smoothWheel: true,
-  // 浮层视图/档案弹层内的滚动交给浏览器原生处理，避免 Lenis 吃掉竖向滚轮导致滚不动
+  // 浮层/档案弹层内用原生滚动，否则 Lenis 吃掉滚轮导致滚不动
   prevent: (node) => !!(node && node.closest && node.closest('.view-overlay, .prof-overlay')),
 })
 lenis.on('scroll', ScrollTrigger.update)
 gsap.ticker.add((time) => lenis.raf(time * 1000))
-// 保留默认卡顿平滑：避免加载时主线程卡顿把时间差一次性灌给开场时间线、导致打字瞬间跑完
+// 保留卡顿平滑：否则加载卡顿的时间差会一次灌给开场时间线，打字瞬间跑完
 gsap.ticker.lagSmoothing(500, 33)
 lenis.stop() // 加载动画期间锁定滚动
 let siteEntered = false // 开场结束后才允许关闭视图时解开滚动
@@ -298,17 +283,12 @@ timeline.querySelectorAll('.tl-item').forEach((btn) => {
   })
 })
 
-// ============================================================
-// 音频 / 自定义光标（逻辑在 shell.js，与独立子页共用）
-// ============================================================
-// BGM：「远航星的告别」。注意：不在开场任意交互时解锁音频——只在「进入首页」
-// 那一下点击（enterSite）或手动点音乐开关时才播放，避免破坏开场沉浸感。
+// 音频 / 自定义光标（shell.js，与独立子页共用）
+// BGM 只在点击进入或手动开关时播放，不在开场任意交互时解锁
 const { soundOn, resumeIfOn } = setupBGM(document.getElementById('bgm-toggle'))
 setupCursor(document.getElementById('cursor'))
 
-// ============================================================
 // 颜色流转 + 导航高亮
-// ============================================================
 let currentNav = null
 
 navSections.forEach((section) => {
@@ -334,9 +314,7 @@ navSections.forEach((section) => {
   })
 })
 
-// ============================================================
 // 章节动画
-// ============================================================
 CHAPTERS.forEach((c) => {
   const section = document.getElementById(c.id)
   const titleChars = splitChars(section.querySelector('.ch-title'))
@@ -364,8 +342,7 @@ CHAPTERS.forEach((c) => {
   rev('.ch-keeper', 0.82, 18)
   rev('.ch-cast', 0.9, 14)
 
-  // 照片视差 + 巨大版本号反向漂移（scrub 跟随滚动）
-  // figFull 章节要完整展示整图，不做纵向视差（否则会裁掉上下边）
+  // figFull 章节不做纵向视差，否则裁掉上下边
   if (!c.figFull) gsap.fromTo(img, { yPercent: -9 }, {
     yPercent: -1, ease: 'none',
     scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true },
@@ -375,7 +352,6 @@ CHAPTERS.forEach((c) => {
     scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true },
   })
 
-  // 章节下方的全幅宽图：自左向右擦除揭示，完整展示不裁切
   const wide = section.querySelector('.ch-wide')
   if (wide) {
     gsap.fromTo(wide,
@@ -388,9 +364,7 @@ CHAPTERS.forEach((c) => {
   }
 })
 
-// ============================================================
-// 结尾章节：照片自黑暗中显现 → 标题 → 告别语逐字浮现
-// ============================================================
+// 结尾章节
 {
   const ending = document.getElementById('ending')
   const lineChars = splitChars(ending.querySelector('.end-line'))
@@ -409,12 +383,10 @@ CHAPTERS.forEach((c) => {
     .to(ending.querySelector('.end-title'), { opacity: 1, duration: .9 }, 1.7)
     .to(lineChars, { opacity: 1, duration: .06, stagger: 0.07 }, 2.4)
     .to(ending.querySelector('.end-star'), { opacity: 1, scale: 1.4, duration: .8, ease: 'power2.out' }, '>+0.3')
-    .to({}, { duration: .8 }) // 收尾停留
+    .to({}, { duration: .8 })
 }
 
-// ============================================================
 // 开场 Loading → 首屏入场
-// ============================================================
 {
   const loader = document.getElementById('loader')
   const boot = loader.querySelector('.boot')
@@ -424,7 +396,7 @@ CHAPTERS.forEach((c) => {
   gsap.set(['.hero-eyebrow', '.hero-en', '.hero-lead'], { opacity: 0, y: 20 })
 
   if (location.hash === '#home') {
-  // ── 从子页面「返回泰提斯终端」：跳过开场动画，直接进入已入场的首屏 ──
+  // 从子页面返回（#home）：跳过开场动画
   history.replaceState(null, '', location.pathname)
   loader.remove()
   siteEntered = true
@@ -438,10 +410,8 @@ CHAPTERS.forEach((c) => {
   } else {
   const dataRain = new DataRain(loader.querySelector('#data-rain'))
 
-  // 第一段：泰提斯逐行打出身份核验代码，每行代码下面紧跟对应的中文注释
-  // 拉丁字母经 Solaris3 渲染为「通用语」字形；// 注释为可读中文，暗一档
-  // k: 'code' 代码行 | 'note' 注释行 | 'gap' 空行
-  // sp: 该行打字快慢系数（<1 更快、>1 更慢，缺省 1）；hold: 该行打完后停顿秒数（模拟卡顿/思考）
+  // 开场代码：拉丁字母用 Solaris3 渲染成「通用语」字形，note 行是可读中文
+  // k: code | note | gap；sp: 打字快慢系数（<1 更快）；hold: 打完后停顿秒数
   const BOOT_LINES = [
     { k: 'code', s: '#access <Tethys.Core>', sp: 1.25 },
     { k: 'note', s: '// 接入泰提斯核心（预言机内核）' },
@@ -472,7 +442,7 @@ CHAPTERS.forEach((c) => {
 
   let booted = false
   const bootTl = gsap.timeline()
-  // 每字符基准时长（已整体加快）；code 比 note 略快，再乘以每行 sp 形成快慢节奏
+  // 每字符基准时长；code 比 note 略快，再乘以 sp
   const CPS = { code: 0.011, note: 0.014 }
   BOOT_LINES.forEach((ln) => {
     let el
@@ -485,7 +455,6 @@ CHAPTERS.forEach((c) => {
     if (ln.k === 'gap') {
       bootTl.to({}, { duration: 0.1 })
     } else if (ln.k === 'note') {
-      // 注释行匀速打出，不做快慢抖动
       const o = { n: 0 }
       bootTl.to(o, {
         n: ln.s.length,
@@ -494,14 +463,12 @@ CHAPTERS.forEach((c) => {
         onUpdate: () => { el.textContent = ln.s.slice(0, Math.round(o.n)) },
       })
     } else {
-      // 代码行逐字符揭示：每个字符间隔带随机抖动，同一行内也有快有慢，更像真人敲键。
-      // base 为该行平均字符时长（受 sp 控制宏观快慢），jitter 制造微观的连打与迟滞。
+      // 代码行逐字符打出，间隔随机抖动，模拟真人敲键
       const base = CPS.code * (ln.sp || 1)
-      // holdMid：打到这一行中间时停顿 ln.hold 秒，光标卡在半途，模拟真实输入迟滞
+      // holdMid：打到行中间时停顿 ln.hold 秒
       const midIdx = ln.hold ? Math.round(ln.s.length / 2) : -1
       for (let i = 1; i <= ln.s.length; i++) {
-        const jitter = 0.4 + Math.random() * 1.3 // 0.4×~1.7×：偶发快速连打 / 短暂停顿
-        // 约 8% 概率额外卡顿一下，模拟输入迟滞
+        const jitter = 0.4 + Math.random() * 1.3
         const stall = Math.random() < 0.08 ? 0.05 + Math.random() * 0.12 : 0
         bootTl.to({}, {
           duration: Math.max(0.012, base * jitter + stall),
@@ -510,7 +477,7 @@ CHAPTERS.forEach((c) => {
         if (i === midIdx) bootTl.to({}, { duration: ln.hold })
       }
     }
-    // 行末停顿仅用于 note/gap 行；code 行的停顿已在行内中途处理
+    // 行末停顿只用于 note/gap 行；code 行已在行中停顿
     if (ln.hold && ln.k !== 'code') bootTl.to({}, { duration: ln.hold })
   })
   bootTl
@@ -519,19 +486,17 @@ CHAPTERS.forEach((c) => {
     .fromTo('.boot-confirm', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, '+=0.15')
     .fromTo('.loader-star', { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: .8, ease: 'back.out(1.8)' }, '<')
 
-  // 第二段：点击后开音乐 → 黑花绽放吞屏转场 → 首屏入场
-  // 代码未打完之前不响应点击，保护开场沉浸感
+  // 点击进入：开音乐 → 黑花吞屏转场 → 首屏入场（代码打完前不响应点击）
   let entered = false
   const enterSite = () => {
     if (!booted || entered) return
     entered = true
     soundOn()
-    // 克隆一朵花精确叠在原花上做放大转场；原花与整个 loader 保持不动，
-    // 直到最后一起平滑淡出——避免抽离原花导致确认区布局跳动、花骤然消失。
+    // 用克隆的花做放大转场，原花和 loader 不动，避免确认区布局跳动
     const star = loader.querySelector('.loader-star')
     const rect = star.getBoundingClientRect()
     const warp = star.cloneNode(true)
-    warp.style.setProperty('--accent', '#8b9aff') // 与开场锁定的品牌蓝一致
+    warp.style.setProperty('--accent', '#8b9aff')
     document.body.appendChild(warp)
     gsap.set(warp, {
       position: 'fixed',
@@ -540,10 +505,8 @@ CHAPTERS.forEach((c) => {
       xPercent: -50, yPercent: -50, margin: 0, zIndex: 200, scale: 1,
     })
     gsap.timeline()
-      // 克隆花从原位放大、辉光增强，胀满整屏（原 loader 仍静止在后方）
       .to(warp, { scale: 56, duration: 1.15, ease: 'power3.in' })
       .to(warp, { filter: 'drop-shadow(0 0 80px var(--accent)) brightness(1.7)', duration: .95, ease: 'power2.in' }, '<')
-      // 胀满后：暗色 loader 整层淡出露出首页，花同步溶解
       .add(() => {
         window.scrollTo(0, 0)
         lenis.scrollTo(0, { immediate: true })
@@ -572,19 +535,15 @@ CHAPTERS.forEach((c) => {
   }
 }
 
-// 全部图片加载完成后刷新一次 ScrollTrigger：纠正懒加载图片可能造成的位置偏差，
-// 避免滚到底部时 pin 的结尾区出现错位抖动
+// 图片全部加载后刷新 ScrollTrigger，纠正懒加载造成的位置偏差（否则结尾 pin 区错位抖动）
 window.addEventListener('load', () => ScrollTrigger.refresh())
 
-// 首屏标题滚动时上浮淡出，增强电影感
 gsap.to('.hero-title', {
   opacity: 0, y: -80, ease: 'none',
   scrollTrigger: { trigger: '#hero', start: '40% top', end: 'bottom top', scrub: true },
 })
 
-// ============================================================
-// 模块入口 = 单页视图(SPA)：渲染进同文档的容器，主页/音乐/光标全程不卸载
-// ============================================================
+// 模块入口：渲染进同一文档的浮层，主页/音乐/光标不卸载
 {
   const VIEWS = {
     'observation.html': { load: () => import('./observation.js'), fn: 'mountObservation', accent: '#8b9aff', title: '观测对象 | 泰提斯终端' },
@@ -599,7 +558,7 @@ gsap.to('.hero-title', {
   let openId = 0        // 每次 openView 递增；closeView 令加载中的挂载失效
   let viewInert = null  // 视图打开期间被 inert 的背景元素 → 原 inert 值
 
-  // aria-modal 之外真正隔离键盘焦点：视图打开时把主页内容设为 inert
+  // aria-modal 不隔离键盘焦点：视图打开时把主页设为 inert
   function lockBehind(ov) {
     viewInert = new Map()
     Array.from(document.body.children).forEach((child) => {
@@ -638,8 +597,7 @@ gsap.to('.hero-title', {
     requestAnimationFrame(() => ov.classList.add('show'))
     try {
       const mod = await v.load()
-      // 动态加载期间可能已被 Esc 关闭（closeView 使 openId 失效）：放弃挂载，
-      // 否则模块给 window/body 加的监听器与节点将无人清理
+      // 加载期间可能已被关闭：放弃挂载，否则模块加的监听器无人清理
       if (id !== openId || !ov.isConnected) return
       viewCleanup = mod[v.fn](ov, requestCloseView)
       activeViewKey = key
@@ -665,7 +623,7 @@ gsap.to('.hero-title', {
       busy = false
     }
   }
-  // 后退还没触发 popstate 前再按一次返回 / Esc，不能再退一步（否则可能直接离开网站）
+  // 后退尚未触发 popstate 时再按返回/Esc 不再退，否则可能离开网站
   let backPending = false
   function requestCloseView() {
     if (backPending) return

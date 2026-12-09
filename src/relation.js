@@ -1,11 +1,11 @@
-import './view-chrome.css' // 返回按钮等通用外壳
-import './relation.css'  // 关系看板样式
+import './view-chrome.css'
+import './relation.css'
 import canvasRaw from './relations.canvas?raw'
 
 const PRESET = { '1': '#fb464c', '2': '#e9973f', '3': '#e0de71', '4': '#44cf6e', '5': '#53dfdd', '6': '#a882ff' }
 const colorOf = (c, fb = '#5eadc8') => (!c ? fb : (PRESET[c] || c))
 
-// 把群像关系看板渲染进 root，返回 cleanup 函数。onBack 为「返回」回调。
+// 渲染群像关系看板，返回 cleanup
 export function mountRelation(root, onBack) {
   root.innerHTML = `
     <a class="back" href="./index.html#home"><span aria-hidden="true">◂</span> 返回泰提斯终端</a>
@@ -97,9 +97,8 @@ export function mountRelation(root, onBack) {
   }
   const CAT_RANK = { '#1565C0': 1, '#2E7D32': 1, '#5D4037': 2, '#00838F': 3, '#8E24AA': 4, '#EF6C00': 5, '#455A64': 6 }
   const degOf = (id) => (rel[id] ? rel[id].size : 0)
-  // 卡片首行的中文名（去掉 ** 和英文/括号后缀），用于匹配分组标题里的地区锚点
   const cnName = (it) => it.text.replace(/\*\*/g, '').trim().split(/[\s/·（(]/)[0]
-  // 每列的「地区/势力锚点」：标题里最先出现的那个节点（如 黑海岸列 → 黑海岸）
+  // 每列的地区/势力锚点：标题里最先出现的节点
   const anchorIds = new Set()
   order.forEach((label) => {
     const cands = items.filter((i) => i.group === label && cnName(i) && label.includes(cnName(i)))
@@ -107,7 +106,7 @@ export function mountRelation(root, onBack) {
     cands.sort((a, b) => (label.indexOf(cnName(a)) - label.indexOf(cnName(b))) || (degOf(b.id) - degOf(a.id)))
     anchorIds.add(cands[0].id)
   })
-  // 重要程度分层：地区锚点(0) → 系统/鸣式·橙(1) → 守岸人阵营·红(2) → 其余(3)；同层按关系数多→少
+  // 分层：地区锚点(0) → 系统/鸣式·橙(1) → 守岸人阵营·红(2) → 其余(3)；同层按关系数降序
   const impRank = (it) => anchorIds.has(it.id) ? 0 : it.color === '#EF6C00' ? 1 : it.color === '#fb464c' ? 2 : 3
   const impSort = (arr) => arr.slice().sort((a, b) =>
     (impRank(a) - impRank(b)) || (degOf(b.id) - degOf(a.id)) || ((CAT_RANK[a.color] ?? 7) - (CAT_RANK[b.color] ?? 7)))
@@ -131,11 +130,10 @@ export function mountRelation(root, onBack) {
     })
   }
   sizeLines()
-  // 字体加载完成后列宽会变，重新量一次画布
+  // 字体加载后列宽会变，重新量画布
   document.fonts?.ready?.then(sizeLines)
   const onResize = () => {
     sizeLines()
-    // 窗口变化令列重排：锁定中的连线按新坐标重画，悬停态的直接清掉
     if (pinned) drawRelations(pinned)
     else { lines.innerHTML = ''; labels.innerHTML = '' }
   }
@@ -195,7 +193,6 @@ export function mountRelation(root, onBack) {
         group.appendChild(tx)
         labels.appendChild(group)
 
-        // 标签单独浮在卡片上方，并用底板隔开卡片正文，避免文字被背景内容吞没。
         const textWidth = tx.getComputedTextLength()
         const bg = document.createElementNS(SVGNS, 'rect')
         bg.setAttribute('class', 'edge-label-bg')

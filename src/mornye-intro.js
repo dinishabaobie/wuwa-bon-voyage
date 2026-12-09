@@ -1,17 +1,11 @@
-// ── S-003 莫宁 · 专武「宙算仪轨」开场动画 ──
-// 复刻游戏里的武器展示：星云流星 → 彗星冲向镜头 → 带着碎光飞远 → 黑场 →
-// 地平线上亮起一颗星 → 地球日出：光沿大气层铺开、照亮地表，宙算仪的刻度环与指针浮现。
-// 为了流畅与圆润：彗星光体、地表、刻度环、星云都预先画进离屏画布（一次性、可空闲时预热），
-// 每帧只做十几次贴图和几条矢量弧线；主画布按像素预算限制分辨率。
-// 播到尾声时回调 onReveal 打开档案，再把遮罩淡出；点击 / Esc / 回车 / 空格可跳过；
-// 开启「减少动态效果」的用户直接进入档案。没有音效。
+// S-003 莫宁 · 专武开场动画。光体/地表/刻度环/星云预先画进离屏画布（空闲时预热），每帧只做贴图和几条矢量弧线；主画布按像素预算限制分辨率。播到尾声回调 onReveal，点击/Esc/回车/空格可跳过，减少动态效果时直接进入档案
 
-const SW = 1920, SH = 1080                     // 舞台坐标：按 16:9 设计，运行时映射到视口
-const T_REVEAL = 4.3                           // 打开档案的时刻（秒）
-const LEAVE_MS = 650                           // 遮罩淡出时长
-const CORE = { x: 1300, y: 332 }               // 地平线上的日出点
-const ARC = { cx: 1200, cy: 2930, r: 2600 }    // 地球（大圆），弧顶在 (1200, 330)
-const PIXEL_BUDGET = 3.0e6                     // 主画布最多约 300 万像素，高分屏上也不掉帧
+const SW = 1920, SH = 1080   // 舞台坐标按 16:9 设计，运行时映射到视口
+const T_REVEAL = 4.3
+const LEAVE_MS = 650
+const CORE = { x: 1300, y: 332 }
+const ARC = { cx: 1200, cy: 2930, r: 2600 }   // 地球大圆，弧顶在 (1200, 330)
+const PIXEL_BUDGET = 3.0e6   // 高分屏上也不掉帧
 const TAU = Math.PI * 2
 const DEG = Math.PI / 180
 
@@ -32,7 +26,7 @@ function rng(seed) {
   }
 }
 
-// 关键帧轨道：Catmull-Rom 插值，让位置 / 尺寸连续平滑；超出首尾时间返回 null
+// 关键帧轨道：Catmull-Rom 插值；超出首尾时间返回 null
 function makeTrack(keys) {
   const cr = (p0, p1, p2, p3, u) => {
     const u2 = u * u, u3 = u2 * u
@@ -52,7 +46,6 @@ function makeTrack(keys) {
   }
 }
 
-// 主彗星：先从左下冲向镜头（又大又过曝），再被镜头跟住、带着碎光飞向右上远处
 const comet = makeTrack([
   [.72, { x: -120, y: 1220, a: -40, L: 700, T: 300, B: 0, c: .05 }],
   [.84, { x: 380, y: 880, a: -38, L: 1000, T: 290, B: 1, c: .05 }],
@@ -66,7 +59,6 @@ const comet = makeTrack([
   [2.25, { x: 1140, y: 365, a: -21, L: 900, T: 19, B: .7, c: .11 }],
   [2.44, { x: 1330, y: 328, a: -20, L: 400, T: 10, B: 0, c: .1 }],
 ])
-// 第二道光：贴着镜头右下方一扫而过
 const sweep = makeTrack([
   [1.26, { x: 1250, y: 1220, a: -16, L: 1300, T: 190, B: 0, c: .03 }],
   [1.4, { x: 1560, y: 880, a: -14, L: 1300, T: 170, B: .6, c: .03 }],
@@ -74,7 +66,6 @@ const sweep = makeTrack([
   [1.74, { x: 2380, y: 690, a: -10, L: 1100, T: 110, B: 0, c: .03 }],
 ])
 
-// 开场的细流星（左下 → 右上），其中一道弯着上扬
 const METEORS = [
   { t0: .1, dur: .7, a: [1250, 160], b: [1760, -20], w: 1.2, trail: .32 },
   { t0: .16, dur: .62, a: [120, 760], b: [1320, 330], w: 2.6, trail: .38 },
@@ -85,14 +76,14 @@ const METEORS = [
   { t0: .52, dur: .45, a: [1150, 700], b: [1760, 480], w: 1.3, trail: .3 },
 ]
 
-// ────────────────────────── 预渲染素材（与屏幕尺寸无关，只做一次） ──────────────────────────
+// ──── 预渲染素材（与屏幕尺寸无关，只做一次） ────
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const supportsFilter = (() => {
   try { return typeof mk(1, 1).getContext('2d').filter === 'string' } catch { return false }
 })()
 
-// 模糊一张画布：支持 ctx.filter 就用高斯模糊；否则缩小再放大，近似柔化（Safari 走这条）
+// 模糊画布：支持 ctx.filter 用高斯模糊，否则缩小再放大近似（Safari）
 function blurred(src, px) {
   const out = mk(src.width, src.height)
   const g = out.getContext('2d')
@@ -123,7 +114,6 @@ function radial(size, stops) {
   return c
 }
 
-// 值噪声 + fbm，用于星云与地表
 function makeNoise(seed) {
   const R = rng(seed)
   const grid = new Float32Array(64 * 64).map(() => R())
@@ -133,7 +123,7 @@ function makeNoise(seed) {
     const u = smooth(xf), v = smooth(yf)
     return lerp(lerp(at(xi, yi), at(xi + 1, yi), u), lerp(at(xi, yi + 1), at(xi + 1, yi + 1), u), v)
   }
-  // gain ≠ .5 时按振幅总和归一化，保证结果仍落在 0–1 附近
+  // gain ≠ .5 时按振幅总和归一化，结果仍在 0–1 附近
   return (x, y, oct = 5, gain = .5) => {
     let a = .5, f = 1, s = 0, tot = 0
     for (let o = 0; o < oct; o++) { s += a * vn(x * f, y * f); tot += a; f *= 2.03; a *= gain }
@@ -141,7 +131,6 @@ function makeNoise(seed) {
   }
 }
 
-// 星云：斜贯画面的一条银河带，低分辨率生成，放大后自然柔化
 function* makeNebula() {
   const w = 320, h = 180
   const c = mk(w, h)
@@ -162,13 +151,13 @@ function* makeNebula() {
       img.data[i + 2] = 26 + 92 * v + 96 * wisp
       img.data[i + 3] = 255
     }
-    if (y % 45 === 44) yield                     // 分批生成，预热时不长时间占住主线程
+    if (y % 45 === 44) yield   // 分批生成，预热时不长时间占住主线程
   }
   g.putImageData(img, 0, 0)
   return c
 }
 
-// 彗星光体贴图：尖头朝右，向左渐宽再渐隐。body 为清晰的光体，glow 为大范围柔光
+// 彗星光体贴图：尖头朝右。body 为清晰光体，glow 为大范围柔光
 const CS = { W: 1300, H: 420, TIP: 1230, CY: 210, LEN: 1140, T0: 150 }
 function makeCometSprites() {
   const shape = (g, mult, sc = 1) => {
@@ -196,7 +185,7 @@ function makeCometSprites() {
   const g = base.getContext('2d')
   g.globalCompositeOperation = 'lighter'
   g.fillStyle = grad(g, 1, BODY_STOPS)
-  for (let k = 0; k < 16; k++) {           // 横截面由外向内叠亮：边缘柔、中心过曝
+  for (let k = 0; k < 16; k++) {
     g.globalAlpha = .075
     shape(g, 1.25 - k * .07)
     g.fill()
@@ -207,7 +196,7 @@ function makeCometSprites() {
   g.fill()
   const body = blurred(base, 3)
 
-  const gs = .5                               // 柔光用半分辨率，放大后更虚
+  const gs = .5
   const gb = mk(CS.W * gs, CS.H * gs)
   const gg = gb.getContext('2d')
   gg.fillStyle = grad(gg, gs, [[0, 'rgba(235,238,255,1)'], [.3, 'rgba(150,150,255,.55)'], [1, 'rgba(90,70,220,0)']])
@@ -218,10 +207,7 @@ function makeCometSprites() {
   return { body, glow }
 }
 
-// 地表贴图（参照轨道上拍的地球日出）：深蓝海面、棕色陆地、扭卷的白色云系，
-// 以日出点为中心烘焙光照——日出下方有一道暖色的海面反光，地平线附近一层蓝色大气散射；
-// 纵向按球面透视压扁，越靠近地平线纹理越扁。分批生成，预热时不占住主线程
-// 夜面几乎全黑，只需覆盖日出点附近的一块；四周渐隐到 0，叠加（lighter）到暗色圆盘上不留接缝
+// 地表贴图：以日出点为中心烘焙光照，纵向按球面透视压扁；分批生成。夜面几乎全黑，只覆盖日出点附近，四周渐隐到 0，叠加（lighter）到暗色圆盘上不留接缝
 const EB = { x0: 380, y0: 300, w: 1640, h: 400, k: 2 }
 function* makeEarth() {
   const w = Math.round(EB.w / EB.k), h = Math.round(EB.h / EB.k)
@@ -236,12 +222,11 @@ function* makeEarth() {
       const i = (py * w + px) * 4
       if (d < -4) { img.data[i + 3] = 0; continue }
       const dd = Math.max(0, d)
-      const v = Math.sqrt(dd / 900) * 3.4                 // 球面透视
+      const v = Math.sqrt(dd / 900) * 3.4
       const u = x / SW * 9
-      // 陆地与云：先做一次扭曲（domain warp），云系才有卷曲的气旋感
+      // 先做一次 domain warp，云系才有卷曲感
       const q = fbm(u * .9 + 4, v * 1.6 + 8, 3)
       const land = fbm(u * 1.1 + 20 + q * .8, v * 1.5 + 5, 6, .58)
-      // 云：大尺度气旋决定分布，高频细节决定纹理（沿地平线方向拉长成丝缕）
       const big = fbm(u * 2.2 + 3 + q * 1.6, v * 7 + 11 + q * 2, 6, .6)
       const fine = fbm(u * 16 + 9 + q, v * 44 + 2, 4, .6)
       const c1 = clamp((big - .5) * 3.2) * (.35 + .65 * clamp((fine - .38) * 2.4))
@@ -249,20 +234,15 @@ function* makeEarth() {
       const cloud = clamp(c1 + c2)
       const isLand = clamp((land + (fine - .5) * .06 - .54) * 9)
       const tex = fbm(u * 24 + 40, v * 50 + 17, 3)
-      // 海 → 陆 → 云
       let r = lerp(5, 34 + 44 * tex, isLand), gg = lerp(16, 30 + 28 * tex, isLand), b = lerp(44, 24 + 14 * tex, isLand)
       r = lerp(r, 226, cloud); gg = lerp(gg, 230, cloud); b = lerp(b, 240, cloud)
-      // 光照：只有贴着地平线的一窄条被照亮（日出点附近最宽最亮），往下很快沉入夜面
       const sx = (x - CORE.x) / 250
       const light = Math.exp(-sx * sx - dd / 55) * 1.6
         + Math.exp(-dd / 24) * .3 * Math.exp(-sx * sx / 2)
         + Math.exp(-dd / 300) * .012 + .006
-      // 暖色：离太阳越近越偏橙
       const warm = Math.exp(-sx * sx * 1.5 - dd / 60)
       r *= light * (1 + .6 * warm); gg *= light * (1 + .15 * warm); b *= light * (1 - .4 * warm)
-      // 日出正下方的海面反光（向下拉长的一道暖光）
       const glint = Math.exp(-(((x - CORE.x) / 70) ** 2)) * Math.exp(-dd / 80) * (1 - isLand * .6) * (1 - cloud * .5)
-      // 贴近地平线的蓝色大气散射
       const scat = Math.exp(-dd / 18) * (.04 + .96 * Math.exp(-(((x - CORE.x) / 380) ** 2)))
       const wf = clamp((x - EB.x0) / 160) * clamp((EB.x0 + EB.w - x) / 160) * clamp((EB.y0 + EB.h - y) / 120)
       img.data[i] = clamp((r + 60 * scat + 200 * glint) * wf, 0, 255)
@@ -276,7 +256,6 @@ function* makeEarth() {
   return c
 }
 
-// 太阳的放射光芒：细长的楔形光束，略微模糊
 function makeRays() {
   const size = 768, c = mk(size, size), g = c.getContext('2d'), R = rng(9003)
   g.translate(size / 2, size / 2)
@@ -298,10 +277,10 @@ function makeRays() {
   return blurred(c, 2.2)
 }
 
-// 宙算仪刻度环：外环（上半清楚、下半隐入地球）、刻度、半环与辐条
+// 宙算仪刻度环：外环、刻度、半环与辐条
 const RING = { size: 440, r: 180 }
 function makeRing() {
-  const s = 2                                  // 贴图按 2 倍精度画，缩放后依然锐利
+  const s = 2   // 按 2 倍精度画，缩放后依然锐利
   const c = mk(RING.size * s, RING.size * s)
   const g = c.getContext('2d')
   g.scale(s, s)
@@ -337,8 +316,7 @@ function makeRing() {
   return c
 }
 
-// 大气辉光贴图：沿地平线的一圈蓝色散射光，预先高斯模糊，边缘完全柔和、没有分层。
-// 做窄 / 宽两张（以日出点为中心的亮段宽度不同），播放时交叉淡变，表现光沿地平线铺开
+// 大气辉光贴图：窄 / 宽两张，播放时交叉淡变，表现光沿地平线铺开
 const HB = { x0: -100, y0: 120, w: 2120, h: 760, k: 4 }
 function makeHalo(spread) {
   const c = mk(Math.round(HB.w / HB.k), Math.round(HB.h / HB.k))
@@ -357,14 +335,13 @@ function makeHalo(spread) {
     g.arc(ARC.cx, ARC.cy, ARC.r - dr, -2.25, -1.1)
     g.stroke()
   }
-  layer(.32, .05, '56,120,255', 130, -64)     // 外层淡散射
-  layer(.7, .12, '80,160,255', 30, -12)        // 贴边的亮蓝色大气
-  layer(.45, .02, '96,168,255', 44, 18)        // 地表一侧的蓝色薄雾（只在日出附近）
+  layer(.32, .05, '56,120,255', 130, -64)
+  layer(.7, .12, '80,160,255', 30, -12)
+  layer(.45, .02, '96,168,255', 44, 18)
   return blurred(c, 7)
 }
 
-// 宙算仪轨的机械结构：贴着地平线弧的一条亮刃 + 交织的细轨（在日出点附近织成一串「眼」形）
-// + 下方一道副轨 + 日出点右侧的椭圆环。整条预先画进离屏画布，播放时按铺开的进度逐步显露
+// 宙算仪轨的机械结构：整条预先画进离屏画布，播放时按铺开进度逐步显露
 const MB = { x0: -60, y0: 270, w: 2040, h: 470 }
 function* makeMech() {
   const line = mk(MB.w, MB.h)
@@ -373,7 +350,6 @@ function* makeMech() {
   g.lineCap = 'round'
   g.lineJoin = 'round'
   const env = (x, s) => Math.exp(-(((x - CORE.x) / s) ** 2))
-  // 亮度沿弧线：日出点附近最亮，两端留一条淡淡的轨迹
   const grad = (rgb, s, base, peak) => {
     const gr = g.createLinearGradient(MB.x0, 0, MB.x0 + MB.w, 0)
     for (let i = 0; i <= 24; i++) {
@@ -393,7 +369,6 @@ function* makeMech() {
       i ? g.lineTo(x, y) : g.moveTo(x, y)
     }
   }
-  // 1. 亮刃：外缘贴着弧线，越靠近日出点越厚
   g.beginPath()
   for (let i = 0; i <= N; i++) {
     const a = A0 + (A1 - A0) * i / N
@@ -410,17 +385,14 @@ function* makeMech() {
   g.fillStyle = grad('238,236,255', 700, .3, .7)
   g.fill()
   yield
-  // 2. 两条交织的细轨：以正弦相位相反，交叉处形成一串「眼」
   const wave = (x) => Math.sin((x - CORE.x) / 150 + .7) * 22 * Math.pow(env(x, 620), .8)
   g.lineWidth = 2.6
   g.strokeStyle = grad('214,210,255', 680, .14, .86)
   path((x) => 26 + 10 * env(x, 420) + wave(x)); g.stroke()
   path((x) => 26 + 10 * env(x, 420) - wave(x)); g.stroke()
-  // 3. 下方的副轨
   g.lineWidth = 1.6
   g.strokeStyle = grad('170,176,255', 760, .06, .55)
   path((x) => 62 + 16 * env(x, 440) + 10 * Math.sin((x - CORE.x) / 260) * env(x, 560)); g.stroke()
-  // 4. 刻度片：亮刃内侧的一排短横线
   g.lineWidth = 1.3
   for (let x = CORE.x - 760; x <= CORE.x + 760; x += 28) {
     const e = env(x, 480)
@@ -431,7 +403,6 @@ function* makeMech() {
     g.strokeStyle = `rgba(214,212,255,${(.55 * e).toFixed(3)})`
     g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke()
   }
-  // 5. 日出点右侧的椭圆环（顺着弧线的切线方向）
   for (const [dx, dr, rx, ry, al, lw] of [[210, 30, 110, 24, .9, 2.4], [210, 30, 58, 11, .65, 1.6], [-250, 34, 70, 15, .55, 1.6]]) {
     const x = CORE.x + dx
     const a = Math.atan2(arcY(x) - ARC.cy, x - ARC.cx)
@@ -441,7 +412,7 @@ function* makeMech() {
     g.beginPath(); g.ellipse(ex, ey, rx, ry, a + Math.PI / 2, 0, TAU); g.stroke()
   }
   yield
-  // 柔光层：半分辨率模糊后垫在线条下面，合成为一张图（播放时只贴一次）
+  // 柔光层：半分辨率模糊后垫在线条下面，合成为一张图
   const half = mk(MB.w / 2, MB.h / 2)
   half.getContext('2d').drawImage(line, 0, 0, half.width, half.height)
   const glow = blurred(half, 5)
@@ -455,7 +426,7 @@ function* makeMech() {
   return out
 }
 
-// 素材按需生成、生成后缓存。预热时每个空闲时段只做一项，避免一次占住主线程太久
+// 素材按需生成并缓存；预热时每个空闲时段只做一项
 const R0 = rng(5003)
 const BUILDERS = {
   GLOW: () => radial(256, [[0, 'rgba(255,255,255,1)'], [.16, 'rgba(238,240,255,.85)'], [.42, 'rgba(165,168,255,.3)'], [1, 'rgba(90,70,220,0)']]),
@@ -463,7 +434,6 @@ const BUILDERS = {
   WARM: () => radial(512, [[0, 'rgba(255,248,236,1)'], [.1, 'rgba(255,214,160,.85)'], [.26, 'rgba(255,164,84,.42)'], [.55, 'rgba(236,112,48,.14)'], [1, 'rgba(200,80,40,0)']]),
   RAYS: makeRays,
   STARS: () => Array.from({ length: 170 }, () => ({ x: R0(), y: R0(), s: .6 + R0() * 1.5, a: .2 + R0() * .55, tw: 2 + R0() * 5 })),
-  // 地平线上方的星空（只保留落在天空里的星）
   SKY: () => Array.from({ length: 700 }, () => ({ x: R0() * SW, y: -260 + R0() * 900, s: .6 + R0() * 1.4, a: .3 + R0() * .7 })).filter((st) => st.y < arcY(st.x) - 10),
   SPARKS: () => Array.from({ length: 115 }, () => ({
     t0: 1.1 + R0() * 1.28, life: .35 + R0() * .5, u: .05 + R0() * .6, off: R0() * 1.35 - .35, a: .45 + R0() * .55,
@@ -479,7 +449,7 @@ const BUILDERS = {
 }
 const ASSETS = {}
 const JOBS = {}
-// 推进一项素材的生成：普通函数一次完成；生成器函数每次推进一批。完成时返回 true
+// 推进一项素材的生成：普通函数一次完成，生成器每次推进一批；完成返回 true
 function stepAsset(k) {
   if (!JOBS[k]) {
     const r = BUILDERS[k]()
@@ -487,7 +457,7 @@ function stepAsset(k) {
     JOBS[k] = r
   }
   let step
-  try { step = JOBS[k].next() } catch (err) { delete JOBS[k]; throw err } // 出错的生成器不能留着，否则下次会拿到 undefined
+  try { step = JOBS[k].next() } catch (err) { delete JOBS[k]; throw err }   // 出错的生成器不能留着，否则下次会拿到 undefined
   const { value, done } = step
   if (!done) return false
   ASSETS[k] = value
@@ -499,7 +469,7 @@ function assets() {
   return ASSETS
 }
 
-// 空闲时预热：把一次性的离屏绘制分几次提前做掉，点开档案时不卡顿；返回取消函数
+// 空闲时预热离屏素材，点开档案时不卡顿；返回取消函数
 export function warmMornyeIntro() {
   const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 60))
   const cancel = window.cancelIdleCallback || clearTimeout
@@ -514,9 +484,9 @@ export function warmMornyeIntro() {
   return () => cancel(id)
 }
 
-// ────────────────────────── 画面 ──────────────────────────
+// ──── 画面 ────
 
-// 返回 { resize, draw, toScreen }。独立出来便于逐帧检查
+// 返回 { resize, draw, toScreen }，独立出来便于逐帧检查
 export function createScene(canvas) {
   const A = assets()
   const ctx = canvas.getContext('2d', { alpha: false })
@@ -528,7 +498,6 @@ export function createScene(canvas) {
     canvas.width = Math.round(vw * rs)
     canvas.height = Math.round(vh * rs)
     if (vw / vh >= 1.2) {
-      // 横屏：铺满（cover）
       S = Math.max(vw / SW, vh / SH)
       OX = (vw - SW * S) / 2
       OY = (vh - SH * S) / 2
@@ -549,7 +518,7 @@ export function createScene(canvas) {
     ctx.drawImage(img, x - size / 2, y - size / 2, size, size)
   }
 
-  // 渐隐的光迹：pts 从尾到头，一笔画完（尾部透明、头部最亮），三层由粗到细叠出柔光与收尖
+  // 渐隐光迹：pts 从尾到头，三层由粗到细叠出柔光与收尖
   function trail(pts, w, rgb, alpha) {
     const a = pts[0], b = pts[pts.length - 1]
     const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1])
@@ -569,7 +538,6 @@ export function createScene(canvas) {
     line()
   }
 
-  // 细彗星：随帧计算的光体（带一点弧度），几层由宽到窄叠出柔边
   function cometPath(s, mult) {
     const ang = s.a * DEG, dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx
     const top = [], bot = []
@@ -589,7 +557,7 @@ export function createScene(canvas) {
   function drawComet(s, soft = false) {
     if (!s || s.B <= .003) return
     const ang = s.a * DEG, dx = Math.cos(ang), dy = Math.sin(ang)
-    // 粗大时用预渲染贴图（非常柔），变细后切到随帧计算的弯曲光体，中间交叉淡变
+    // 粗时用预渲染贴图，变细后切到随帧计算的弯曲光体，中间交叉淡变
     const wS = soft ? 1 : smooth(seg(s.T, 45, 85))
     if (wS > 0) {
       const sx = s.L / CS.LEN, sy = s.T / CS.T0
@@ -598,7 +566,7 @@ export function createScene(canvas) {
       ctx.rotate(ang)
       ctx.globalAlpha = s.B * wS * (soft ? .55 : .8)
       ctx.drawImage(A.COMET.glow, -CS.TIP * sx, -CS.CY * sy, CS.W * sx, CS.H * sy)
-      const by = soft ? sy : sy * 1.2                  // 近镜时光体更饱满、过曝
+      const by = soft ? sy : sy * 1.2
       ctx.globalAlpha = s.B * wS * (soft ? .32 : 1)
       ctx.drawImage(A.COMET.body, -CS.TIP * sx, -CS.CY * by, CS.W * sx, CS.H * by)
       if (!soft) ctx.drawImage(A.COMET.body, -CS.TIP * sx, -CS.CY * by * .7, CS.W * sx, CS.H * by * .7)
@@ -635,7 +603,6 @@ export function createScene(canvas) {
   function drawSpace(t) {
     const neb = smooth(seg(t, .06, .42)) * (1 - smooth(seg(t, 1.65, 2.15)))
     if (neb > 0) {
-      // 星云随镜头前推、向左下漂；保持 16:9 铺满整个视口
       const z = 1 + .1 * seg(t, 0, 2.2)
       ctx.save()
       ctx.translate(SW / 2, SH / 2)
@@ -676,7 +643,6 @@ export function createScene(canvas) {
       glowAt(A.GLOW, h[0], h[1], m.w * 9, .5 * env)
     }
 
-    // 彗星逼近时整屏被映成蓝紫
     const s = comet(t)
     if (s) {
       const wash = clamp((s.T - 70) / 220) * .16 * s.B
@@ -691,7 +657,7 @@ export function createScene(canvas) {
     drawComet(sweep(t), true)
     drawComet(s)
 
-    // 碎光：从彗体下侧剥落、向左下倒流的短光条（按亮度分四档合并绘制）
+    // 碎光按亮度分四档合并绘制
     if (s) {
       const buckets = [[], [], [], []]
       for (const p of A.SPARKS) {
@@ -718,7 +684,7 @@ export function createScene(canvas) {
     }
   }
 
-  // 沿弧线的横向渐变：以日出点为中心、宽度为 spread 的高斯亮度，另加一层全弧的底亮 base
+  // 沿弧线的横向渐变：以日出点为中心的高斯亮度 + 全弧底亮 base
   function arcGrad(peak, spread, rgb, base = 0) {
     const g = ctx.createLinearGradient(-120, 0, SW + 120, 0)
     for (let i = 0; i <= 20; i++) {
@@ -728,7 +694,7 @@ export function createScene(canvas) {
     }
     return g
   }
-  const A0 = -2.2, A1 = -1.15 // 覆盖整个画宽的弧段角度
+  const A0 = -2.2, A1 = -1.15
   function strokeArc(style, width, dr = 0) {
     ctx.strokeStyle = style
     ctx.lineWidth = width
@@ -742,21 +708,21 @@ export function createScene(canvas) {
       : t < 2.72 ? easeOut(seg(t, 2.55, 2.72)) * 1.35
         : t < 3.15 ? lerp(1.35, 1.1, seg(t, 2.72, 3.15))
           : lerp(1.1, .5, smooth(seg(t, 3.15, 4.2)))
-    const H = F * (1 - .8 * smooth(seg(t, 3.3, 4.0)))   // 横向光晕与光刺在日出铺开后退场
+    const H = F * (1 - .8 * smooth(seg(t, 3.3, 4.0)))
     const rimA = smooth(seg(t, 2.56, 2.92))
     const spread = lerp(260, 820, smooth(seg(t, 2.58, 3.05))) + 500 * easeOut(seg(t, 3.0, 3.8))
     const front = 60 + 1600 * easeOut(seg(t, 2.85, 3.7))
     const earthA = smooth(seg(t, 2.72, 3.75))
     const instA = smooth(seg(t, 2.75, 3.35))
 
-    const z = 1 + .075 * easeInOut(seg(t, 2.5, 4.9))          // 缓慢推近
+    const z = 1 + .075 * easeInOut(seg(t, 2.5, 4.9))
     ctx.save()
     ctx.translate(CORE.x, CORE.y)
     ctx.scale(z, z)
     ctx.translate(-CORE.x, -CORE.y + 8 * seg(t, 2.5, 4.9))
     ctx.lineCap = 'round'
 
-    // 1. 地平线上方的星空（很淡）
+    // 1. 星空
     ctx.globalCompositeOperation = 'lighter'
     ctx.fillStyle = '#dfe4ff'
     for (const st of A.SKY) {
@@ -764,8 +730,7 @@ export function createScene(canvas) {
       ctx.fillRect(st.x, st.y, st.s, st.s)
     }
 
-    // 太阳在地平线后面：暖色光晕与光芒画在地球之下，被不透明的地球挡住，
-    // 只洒在天空一侧（裁掉下半部分，少画一半像素）；地面上的暖光已烘焙进地表贴图
+    // 太阳在地平线后：光晕画在地球之下被挡住，只裁出天空一侧（少画一半像素）；地面暖光已烘焙进地表贴图
     const sunK = smooth(seg(t, 2.6, 3.3))
     if (F > 0) {
       ctx.save()
@@ -784,7 +749,7 @@ export function createScene(canvas) {
       ctx.restore()
     }
 
-    // 2. 地球：不透明的暗面，再叠上随日出亮起的地表（光照已烘焙在贴图里）
+    // 2. 地球：不透明暗面 + 随日出亮起的地表
     ctx.globalCompositeOperation = 'source-over'
     ctx.globalAlpha = 1
     ctx.fillStyle = '#03030a'
@@ -798,10 +763,9 @@ export function createScene(canvas) {
       ctx.restore()
     }
 
-    // 3. 大气层：弧线外侧一圈蓝色散射光 + 贴边的亮线，从日出点向两侧铺开
+    // 3. 大气层
     ctx.globalCompositeOperation = 'lighter'
     if (rimA > 0) {
-      // 外侧散射光：由窄到宽、由亮到淡的几层叠出柔和的大气辉光，不留硬边
       const wide = easeOut(seg(t, 2.95, 3.8))
       if (wide < 1) {
         ctx.globalAlpha = rimA * (1 - wide)
@@ -814,7 +778,7 @@ export function createScene(canvas) {
       ctx.globalAlpha = 1
       strokeArc(arcGrad(rimA, spread * .8, '214,236,255', .3 * rimA), 2.2, 0)
       strokeArc(arcGrad(.95 * F, 170, '255,255,255'), 3.6, 0)
-      // 宙算仪轨：光从日出点沿弧线向两侧铺开，机械结构随之显露（前沿正好落在亮点处）
+      // 宙算仪轨：前沿正好落在亮点处
       const mechA = smooth(seg(t, 2.85, 3.3))
       const half = front - 70
       if (mechA > 0 && half > 0) {
@@ -824,7 +788,6 @@ export function createScene(canvas) {
         ctx.drawImage(A.MECH, MB.x0, MB.y0, MB.w, MB.h)
         ctx.restore()
       }
-      // 铺开的前沿带一粒亮点
       const lead = (1 - smooth(seg(t, 3.4, 3.75))) * rimA * seg(t, 2.85, 2.95)
       for (const sgn of [-1, 1]) {
         const fx = CORE.x + sgn * (front - 70)
@@ -832,7 +795,7 @@ export function createScene(canvas) {
       }
     }
 
-    // 4. 宙算仪：刻度环、倾斜轨道与指针，以日出点为中心
+    // 4. 宙算仪
     if (instA > 0) {
       const rot = (t - 2.6) * .1
       ctx.save()
@@ -858,7 +821,7 @@ export function createScene(canvas) {
       ctx.stroke()
     }
 
-    // 5. 日出的星芒：竖向光刺 + 横贯全屏的变形镜头光晕 + 带一点暖色的光核
+    // 5. 日出星芒
     if (F > 0) {
       const hg = ctx.createLinearGradient(CORE.x - 1500, 0, CORE.x + 1500, 0)
       hg.addColorStop(0, 'rgba(150,150,255,0)')
@@ -878,8 +841,6 @@ export function createScene(canvas) {
       ctx.globalAlpha = 1
       ctx.fillStyle = vg
       ctx.fillRect(CORE.x - .9, CORE.y - 240, 1.8, 350)
-      // 暖色的太阳光晕与放射光芒（参照地球日出照片），再叠上游戏里冷色的镜头光
-      // 越过地平线洒到地面上的一小团暖光
       glowAt(A.WARM, CORE.x, CORE.y + 10, 460 * Math.max(F, .7), .3 * sunK)
       glowAt(A.GLOW, CORE.x, CORE.y, 115 * F, .95)
       ctx.globalAlpha = .08 * F
@@ -912,12 +873,12 @@ let active = null
 // 播放开场；返回取消函数（取消时不会打开档案）
 export function playMornyeIntro({ onReveal } = {}) {
   if (active) {
-    // 已在淡出（档案已接入过）：新调用方直接进档案，不再等旧动画
+    // 已在淡出：新调用方直接进档案
     if (active.revealed) {
       try { onReveal?.() } catch (err) { console.error(err) }
       return () => {}
     }
-    // 还在播放：改由最新的调用方接收 onReveal，避免新视图的档案打不开
+    // 还在播放：改由最新的调用方接收 onReveal，否则新视图的档案打不开
     active.onReveal = onReveal
     return active.finish
   }
@@ -956,7 +917,7 @@ export function playMornyeIntro({ onReveal } = {}) {
     return () => {}
   }
 
-  // 播放途中再出错（换尺寸重建画布、逐帧绘制）也不能把人困在遮罩后面
+  // 播放途中出错也不能把人困在遮罩后面
   const fail = (err) => { console.error(err); leave() }
   const layout = () => { try { scene.resize(window.innerWidth, window.innerHeight) } catch (err) { fail(err) } }
   window.addEventListener('resize', layout)
@@ -981,7 +942,7 @@ export function playMornyeIntro({ onReveal } = {}) {
     setTimeout(finish, LEAVE_MS)
   }
   const skip = () => {
-    if (leaving || performance.now() - openedAt < 350) return // 防止双击卡片时误跳过
+    if (leaving || performance.now() - openedAt < 350) return   // 防止双击卡片时误跳过
     leave()
   }
   function onKey(e) {
@@ -1003,7 +964,7 @@ export function playMornyeIntro({ onReveal } = {}) {
     const t = (now - start) / 1000
     try { scene.draw(t) } catch (err) { fail(err); return }
     if (t >= T_REVEAL) leave()
-    // 淡出期间定格最后一帧：让出主线程给正在打开的档案页
+    // 淡出期间定格最后一帧，让出主线程给正在打开的档案页
     if (!finished && !leaving) raf = requestAnimationFrame(frame)
   }
   requestAnimationFrame(() => {
