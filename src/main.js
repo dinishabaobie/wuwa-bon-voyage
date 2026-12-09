@@ -183,6 +183,8 @@ app.innerHTML = `
       </footer>
     </div>
   </section>
+  <!-- 黑海岸：全息颗粒地图（src/black-shores/holo.js，滚到附近时才加载） -->
+  <section class="chapter-holo" id="black-shores" data-bg="#03060c" data-accent="${HERO.accent}" data-nav="black-shores" aria-label="黑海岸"></section>
   ${CHAPTERS.map((c) => `
     ${(() => {
       const region = REGION_LABELS[c.num] || c.num
@@ -230,11 +232,25 @@ app.innerHTML = `
   </section>
 `
 
+// 黑海岸全息：离这一屏还有一屏距离时才下载 three.js 和颗粒数据
+if (__HOLO_DATA__) {
+  const holoSection = document.getElementById('black-shores')
+  const io = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    io.disconnect()
+    import('./black-shores/holo.js')
+      .then((m) => m.mountBlackShoresHolo(holoSection))
+      .catch((err) => console.warn('黑海岸全息加载失败', err))
+  }, { rootMargin: '100% 0px' })
+  io.observe(holoSection)
+}
+
 // 时间轴导航
 const timeline = document.getElementById('timeline')
 const navSections = [...document.querySelectorAll('[data-nav]')]
 const NAV_LABELS = {
-  hero: '黑海岸',
+  hero: '欢迎回家',
+  'black-shores': '黑海岸',
   '3.0': '瑝珑',
   '3.1': '拉古那',
   '3.2': '七丘',

@@ -3,3 +3,4 @@ dist/
 shots/
 .npm-cache/
 .DS_Store
+public/holo/

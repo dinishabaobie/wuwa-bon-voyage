@@ -849,3 +849,20 @@ button:focus-visible,
     transition-duration: .01ms !important;
   }
 }
+
+/* 黑海岸：全息颗粒地图 */
+.chapter-holo { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
+/* 泛光合成后画布是不透明的黑底：用 screen 混合让黑色透出页面背景（跟着章节配色流转），
+   上下边缘渐隐，和首屏、瑝珑自然衔接 */
+.chapter-holo .holo-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.chapter-holo .holo-status {
+  position: absolute; left: 50%; bottom: 8vh; translate: -50% 0; margin: 0;
+  font-size: 12px; letter-spacing: .2em; color: rgba(200, 215, 255, .55);
+  transition: opacity .6s; pointer-events: none;
+}
+.chapter-holo .holo-status.is-hidden { opacity: 0; }
