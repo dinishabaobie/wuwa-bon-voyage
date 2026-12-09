@@ -233,17 +233,24 @@ app.innerHTML = `
 `
 
 // 黑海岸全息：离这一屏还有一屏距离时才下载 three.js 和颗粒数据
-// 浏览器不支持 WebGL2 时不挂载（three.js 建上下文失败会报错）
-if (__HOLO_DATA__ && document.createElement('canvas').getContext('webgl2')) {
+// 进入首页、首屏入场动画播完后才开始盯：解析几十万颗粒很吃主线程，不能和开场动画抢。
+// 不支持 WebGL2（three.js 建上下文失败会报错）或自动化测试浏览器里不挂载。
+let holoArmed = false
+function armHolo() {
+  if (holoArmed) return
+  holoArmed = true
+  if (!__HOLO_DATA__ || navigator.webdriver || !document.createElement('canvas').getContext('webgl2')) return
   const holoSection = document.getElementById('black-shores')
-  const io = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return
-    io.disconnect()
-    import('./black-shores/holo.js')
-      .then((m) => m.mountBlackShoresHolo(holoSection))
-      .catch((err) => console.warn('黑海岸全息加载失败', err))
-  }, { rootMargin: '100% 0px' })
-  io.observe(holoSection)
+  setTimeout(() => {
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      io.disconnect()
+      import('./black-shores/holo.js')
+        .then((m) => m.mountBlackShoresHolo(holoSection))
+        .catch((err) => console.warn('黑海岸全息加载失败', err))
+    }, { rootMargin: '100% 0px' })
+    io.observe(holoSection)
+  }, 2500)
 }
 
 // 时间轴导航
@@ -421,6 +428,7 @@ CHAPTERS.forEach((c) => {
   history.replaceState(null, '', location.pathname)
   loader.remove()
   siteEntered = true
+  armHolo()
   lenis.start()
   gsap.set(heroChars, { opacity: 1, y: 0 })
   gsap.set(['.hero-eyebrow', '.hero-en', '.hero-lead'], { opacity: 1, y: 0 })
@@ -540,6 +548,7 @@ CHAPTERS.forEach((c) => {
         window.scrollTo(0, 0)
         lenis.scrollTo(0, { immediate: true })
         siteEntered = true
+        armHolo()
         lenis.start()
       }, '>-0.35')
       .to(loader, { opacity: 0, duration: .6, ease: 'power2.out' }, '<')
