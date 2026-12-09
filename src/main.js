@@ -233,7 +233,8 @@ app.innerHTML = `
 `
 
 // 黑海岸全息：离这一屏还有一屏距离时才下载 three.js 和颗粒数据
-if (__HOLO_DATA__) {
+// 浏览器不支持 WebGL2 时不挂载（three.js 建上下文失败会报错）
+if (__HOLO_DATA__ && document.createElement('canvas').getContext('webgl2')) {
   const holoSection = document.getElementById('black-shores')
   const io = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return
