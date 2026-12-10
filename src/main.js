@@ -221,23 +221,27 @@ app.innerHTML = `
   </section>
 `
 
-// 黑海岸全息：进入首页后再按需加载（解析颗粒很吃主线程，不能和开场动画抢）；无 WebGL2 或自动化测试浏览器里不挂载
+// 黑海岸全息：进入首页就在后台下载 three.js 和颗粒数据（不占主线程）；
+// 无 WebGL2 或自动化测试浏览器里不挂载
 let holoArmed = false
 function armHolo() {
   if (holoArmed) return
   holoArmed = true
   if (!__HOLO_DATA__ || navigator.webdriver || !document.createElement('canvas').getContext('webgl2')) return
   const holoSection = document.getElementById('black-shores')
-  setTimeout(() => {
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      io.disconnect()
-      import('./black-shores/holo.js')
-        .then((m) => m.mountBlackShoresHolo(holoSection))
-        .catch((err) => console.warn('黑海岸全息加载失败', err))
-    }, { rootMargin: '100% 0px' })
-    io.observe(holoSection)
-  }, 2500)
+  const mod = import('./black-shores/holo.js')
+  mod.then((m) => m.preloadBlackShoresHolo()).catch((err) => console.warn('黑海岸全息加载失败', err))
+  // 组装（解析颗粒）要占主线程：首屏入场动画播完后趁空闲做，或者开始往下滑时立刻做
+  let mounted = false
+  const mount = () => {
+    if (mounted) return
+    mounted = true
+    io.disconnect()
+    mod.then((m) => m.mountBlackShoresHolo(holoSection)).catch(() => {})
+  }
+  const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) mount() }, { rootMargin: '0px 0px -2px 0px' })  // 贴边也算相交，留 2px 才是真的开始往下滑
+  io.observe(holoSection)
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(mount), 2200)
 }
 
 // 时间轴导航

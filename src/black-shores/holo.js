@@ -14,6 +14,19 @@ import { createCallouts } from './callouts.js'
 
 const BASE = import.meta.env.BASE_URL
 
+// 数据下载与 DRACO 解码不占主线程，进入首页就先拉；挂载时直接用
+let dataPromise = null
+export function preloadBlackShoresHolo() {
+  if (!dataPromise) {
+    const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(`${BASE}draco/`))
+    dataPromise = Promise.all([
+      fetch(`${BASE}holo/grains.bin`).then((r) => { if (!r.ok) throw new Error('grains ' + r.status); return r.arrayBuffer() }),
+      loader.loadAsync(`${BASE}holo/occluder.glb`),
+    ])
+  }
+  return dataPromise
+}
+
 export function mountBlackShoresHolo(section) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const canvas = document.createElement('canvas')
@@ -114,12 +127,7 @@ export function mountBlackShoresHolo(section) {
   let mapRoot = null, minY = 0, maxY = 1, beacon = null, beaconFired = false
   let loaded = false, revealStart = 0, visible = false
   async function loadBaked() {
-    const draco = new DRACOLoader().setDecoderPath(`${BASE}draco/`)
-    const loader = new GLTFLoader().setDRACOLoader(draco)
-    const [buf, occ] = await Promise.all([
-      fetch(`${BASE}holo/grains.bin`).then((r) => { if (!r.ok) throw new Error('grains ' + r.status); return r.arrayBuffer() }),
-      loader.loadAsync(`${BASE}holo/occluder.glb`),
-    ])
+    const [buf, occ] = await preloadBlackShoresHolo()
     const dv = new DataView(buf)
     if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== 'HHAG') throw new Error('bad grains file')
     const count = dv.getUint32(8, true), f = (i) => dv.getFloat32(12 + i * 4, true)
