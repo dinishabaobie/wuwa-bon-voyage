@@ -17,12 +17,29 @@ ap.add_argument('--radius', type=float, default=0.62, help='颗粒淡出半径 =
 ap.add_argument('--seed', type=int, default=7)
 ap.add_argument('--cap', type=float, default=0, help='每个体素（--voxel 米）最多保留的颗粒数 = 全图该分位数（如 97）；0 表示不限。楼里叠满楼板这种地方会挤成一团亮斑')
 ap.add_argument('--voxel', type=float, default=30.0)
+ap.add_argument('--flat', type=float, default=1.0, help='朝上的平面（地面、屋顶、楼板）的抽样权重，<1 让颗粒更多落在墙面和立面上，轮廓更清楚')
+ap.add_argument('--terrain', action='store_true', help='把 assembled.npz 里的地形（tv/tf）也并进来一起采样')
+ap.add_argument('--occ-ymax', type=float, help='遮挡网格只保留低于这个高度（米，对齐后）的三角：树冠这类碎叶片减不了面，也不需要遮挡')
+ap.add_argument('--drop-flat', type=float, nargs=2, metavar=('Y', 'TOL'), help='去掉高度在 Y±TOL（米，原始坐标）的水平面：比如铺满整张图的海床平面')
+ap.add_argument('--pit', type=float, nargs=4, metavar=('Y', 'X', 'Z', 'R'), help='低于 Y（米，原始坐标）的三角只保留圆 (X, Z, R) 以内的：留下岛中间的大坑，去掉岛外的海床')
 ap.add_argument('--route', help='路线 json（见 tools/night-city-route.json）：换算到烘焙坐标，输出 route.json')
 a = ap.parse_args()
 rng = np.random.default_rng(a.seed)
 
 A = np.load(a.src)
 v = A['sv'].astype(np.float64); f = A['sf'].astype(np.int64)
+if a.terrain and len(A['tv']):
+    f = np.concatenate([f, A['tf'].astype(np.int64) + len(v)]); v = np.concatenate([v, A['tv'].astype(np.float64)])
+if a.drop_flat:
+    Q0, Q1, Q2 = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    nn = np.cross(Q1 - Q0, Q2 - Q0); ny = np.abs(nn[:, 1]) / (np.linalg.norm(nn, axis=1) + 1e-12)
+    yy = (Q0[:, 1] + Q1[:, 1] + Q2[:, 1]) / 3
+    flat = (ny > 0.9) & (np.abs(yy - a.drop_flat[0]) < a.drop_flat[1])
+    print('drop flat', int(flat.sum()), 'tris'); f = f[~flat]; del Q0, Q1, Q2, nn
+if a.pit:
+    C = (v[f[:, 0]] + v[f[:, 1]] + v[f[:, 2]]) / 3
+    out = (C[:, 1] < a.pit[0]) & (np.hypot(C[:, 0] - a.pit[1], C[:, 2] - a.pit[2]) > a.pit[3])
+    print('pit: drop', int(out.sum()), 'tris below', a.pit[0], 'outside the pit'); f = f[~out]; del C
 v[:, 1] -= a.y0
 
 P0, P1, P2 = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
@@ -56,7 +73,10 @@ print('size m', (mmax - mmin).round(1))
 
 # 按面积在三角上均匀撒点；法线取面法线（朝上的一侧）。限密度时先多撒 30%，削掉过密体素后再抽回 count 颗
 M = int(a.count * 1.3) if a.cap else a.count
-tri = rng.choice(len(f), M, p=area / area.sum())
+w = area.copy()
+if a.flat != 1.0:
+    w *= np.where(np.abs(nrm[:, 1]) / (2 * area + 1e-12) > 0.85, a.flat, 1.0)   # 法线接近竖直的就是平面
+tri = rng.choice(len(f), M, p=w / w.sum())
 r1 = np.sqrt(rng.random(M)); r2 = rng.random(M)
 A0, A1, A2 = v[f[tri, 0]], v[f[tri, 1]], v[f[tri, 2]]
 pts = (1 - r1)[:, None] * A0 + (r1 * (1 - r2))[:, None] * A1 + (r1 * r2)[:, None] * A2
@@ -92,7 +112,8 @@ with open(a.out + '/grains.bin', 'wb') as fp:
 print('grains.bin', a.count, 'R', round(R, 1))
 
 # 未压缩的遮挡网格 glb
-pos = v.astype(np.float32); idx = f.astype(np.uint32)
+fo = f if a.occ_ymax is None else f[v[f, 1].max(1) < a.occ_ymax]
+pos = v.astype(np.float32); idx = fo.astype(np.uint32)
 bin_ = pos.tobytes() + idx.tobytes()
 gl = {
     'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0}],
@@ -107,4 +128,4 @@ js = json.dumps(gl).encode(); js += b' ' * (-len(js) % 4); bin_ += b'\0' * (-len
 with open(a.out + '/occluder_raw.glb', 'wb') as fp:
     fp.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bin_)))
     fp.write(struct.pack('<I4s', len(js), b'JSON') + js + struct.pack('<I4s', len(bin_), b'BIN\0') + bin_)
-print('occluder_raw.glb', len(f), 'tris')
+print('occluder_raw.glb', len(fo), 'tris')

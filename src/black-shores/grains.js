@@ -6,7 +6,7 @@ export function grainMaterial(U, extra) {
   return new THREE.ShaderMaterial({
     uniforms: { ...U, ...extra },
     vertexShader: /* glsl */`
-      uniform float uTime, uReveal, uPix, uScanSpeed, uRadius, uSize, uPulse, uMinPx;
+      uniform float uTime, uReveal, uPix, uScanSpeed, uRadius, uSize, uPulse, uMinPx, uUnder;
       uniform vec2 uCenter, uWaveO; uniform float uWave, uWaveK;
       attribute float seed;
       varying float vA; varying float vTone; varying float vWave;
@@ -31,7 +31,7 @@ export function grainMaterial(U, extra) {
         float S = clamp(ps, uMinPx, max(9.0 * uPix, uMinPx));
         gl_PointSize = S;
         gl_Position = projectionMatrix * mv;
-        float under = mix(0.12, 1.0, smoothstep(-0.04, 0.005, home.y));   // 海面以下压暗
+        float under = mix(uUnder, 1.0, smoothstep(-0.04, 0.005, home.y));   // 海面以下压暗（uUnder：水下保留的亮度）
         float edge = (1.0 - smoothstep(uRadius * 0.6, uRadius, length(home.xz - uCenter)));
         vA = under * edge * (1.0 - s * 0.85) * (0.55 + 0.45 * seed) * (1.0 + uPulse * 0.8);
         vA *= 1.0 + band * 1.1;

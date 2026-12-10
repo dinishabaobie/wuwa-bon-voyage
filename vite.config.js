@@ -8,6 +8,8 @@ export default defineConfig({
   define: {
     __HOLO_DATA__: JSON.stringify({
       'black-shores': existsSync('public/holo/grains.bin') && existsSync('public/holo/occluder.glb'),
+      avinulin: existsSync('public/holo/avinulin/grains.bin') && existsSync('public/holo/avinulin/occluder.glb'),
+      anyuan: existsSync('public/holo/anyuan/grains.bin') && existsSync('public/holo/anyuan/occluder.glb'),
       'night-city': existsSync('public/holo/night-city/grains.bin') && existsSync('public/holo/night-city/occluder.glb'),
     }),
   },

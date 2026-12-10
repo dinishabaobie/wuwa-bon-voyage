@@ -45,7 +45,7 @@ const CHAPTERS = [
     bg: '#201810', accent: '#edc77d', photo: 'photos/3-1.jpg', bigFig: true,
   },
   {
-    id: 'v32', num: '3.2', ver: '2.4', title: '月光预见之地',
+    id: 'v32', num: '3.2', ver: '2.4', title: '月光预见之地', holo: 'avinulin',
     en: 'FORESEEN BY MOONLIGHT',
     locale: '七丘 · 黎那汐塔',
     cast: ['尤诺·奥古斯塔'],
@@ -91,7 +91,7 @@ const CHAPTERS = [
     bg: '#22101a', accent: '#e59abb', photo: 'photos/3-4-farewell.jpg', figFull: true,
   },
   {
-    id: 'anyuan', num: 'anyuan', ver: '3.3', title: '恒黯之下的封印',
+    id: 'anyuan', num: 'anyuan', ver: '3.3', title: '恒黯之下的封印', holo: 'anyuan',
     en: 'THE SEAL IN THE DARK',
     locale: '黯原 · 拉海洛深处',
     cast: ['绯雪', '达妮娅', '洛瑟菈'],
@@ -128,7 +128,7 @@ const ENDING = {
 const REGION_LABELS = {
   '3.0': '瑝珑',
   '3.1': '拉古那',
-  '3.2': '七丘',
+  '3.2': '阿维纽林',
   '3.3': '拉海洛',
   '3.4': '冰原地表',
   cyberpunk: '赛博朋克-边缘幻梦',
@@ -180,7 +180,8 @@ app.innerHTML = `
   ${CHAPTERS.map((c) => `
     ${(() => {
       // 全息页：整屏只放颗粒地图
-      if (c.holo) return `<section class="chapter-holo" id="${c.id}" data-bg="${c.bg}" data-accent="${c.accent}" data-nav="${c.num}" aria-label="${c.title}"></section>`
+      // 背景统一用黑海岸的深色
+      if (c.holo) return `<section class="chapter-holo" id="${c.id}" data-bg="#03060c" data-accent="${c.accent}" data-nav="${c.num}" aria-label="${c.title}"></section>`
       const region = REGION_LABELS[c.num] || c.num
       const dossierId = c.ver || (/^\d/.test(c.num) ? c.num : region.slice(0, 4))
       const headTitle = `
@@ -224,11 +225,13 @@ app.innerHTML = `
   </section>
 `
 
-// 全息地图（黑海岸、夜之城）：无 WebGL2 或自动化测试浏览器里不挂载。
+// 全息地图（黑海岸、阿维纽林、黯原、夜之城）：无 WebGL2 或自动化测试浏览器里不挂载。
 // 黑海岸进入首页就在后台下载数据，首屏动画播完趁空闲组装；夜之城离屏幕还有两屏时才开始下载。
 // 组装（解析颗粒）要占主线程，所以开始往下滑到那一屏时立刻做
 const HOLO_SECTIONS = [
   { id: 'black-shores', key: 'black-shores', eager: true },
+  { id: 'v32', key: 'avinulin', eager: false },
+  { id: 'anyuan', key: 'anyuan', eager: false },
   { id: 'cyberpunk', key: 'night-city', eager: false },
 ]
 let holoArmed = false
@@ -269,7 +272,7 @@ const NAV_LABELS = {
   'black-shores': '黑海岸',
   '3.0': '瑝珑',
   '3.1': '拉古那',
-  '3.2': '七丘',
+  '3.2': '阿维纽林',
   '3.3': '拉海洛',
   '3.4': '冰原地表',
   cyberpunk: '赛博朋克-边缘幻梦',
