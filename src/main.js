@@ -486,11 +486,13 @@ CHAPTERS.forEach((c) => {
     .fromTo('.boot-confirm', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, '+=0.15')
     .fromTo('.loader-star', { scale: 0, rotate: -90 }, { scale: 1, rotate: 0, duration: .8, ease: 'back.out(1.8)' }, '<')
 
-  // 点击进入：开音乐 → 黑花吞屏转场 → 首屏入场（代码打完前不响应点击）
+  // 点击进入：开音乐 → 黑花吞屏转场 → 首屏入场；代码还没打完时点击，直接跳到打完并进入
   let entered = false
   const enterSite = () => {
-    if (!booted || entered) return
+    if (entered) return
+    if (!booted) bootTl.progress(1, false)   // false：让逐行生成的回调照常执行，代码区一次性补全
     entered = true
+    removeEventListener('keydown', onKey)
     soundOn()
     // 用克隆的花做放大转场，原花和 loader 不动，避免确认区布局跳动
     const star = loader.querySelector('.loader-star')
@@ -531,7 +533,12 @@ CHAPTERS.forEach((c) => {
       .to('#timeline', { opacity: 1, duration: .8 }, '<')
       .to('#bgm-toggle', { opacity: 1, duration: .8 }, '<')
   }
+  // 键盘也能跳过：回车 / 空格 / Esc
+  function onKey(e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); enterSite() }
+  }
   loader.addEventListener('click', enterSite)
+  addEventListener('keydown', onKey)
   }
 }
 

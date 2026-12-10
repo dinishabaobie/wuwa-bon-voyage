@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { grainMaterial } from './grains.js'
 import { createBeacon, PILLAR_TOP } from './beacon.js'
 import { createSea } from './sea.js'
+import { createCallouts } from './callouts.js'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -22,6 +23,7 @@ export function mountBlackShoresHolo(section) {
   status.className = 'holo-status'
   status.textContent = '正在接收投影数据…'
   section.append(canvas, status)
+  const callouts = createCallouts(section, { reduced })
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75))
@@ -156,10 +158,26 @@ export function mountBlackShoresHolo(section) {
     mapRoot.traverse((o) => { if (o.isMesh) { o.material = depthMat; o.renderOrder = 0; o.frustumCulled = false } })
     world.add(mapRoot)
 
+    // 引线锚点：黑海岸面板钉在岛中央的地表（避开光柱）；告警面板钉在光柱红圈；海岸标注取离中心最远的低处颗粒
+    const bx = PILLAR_TOP.x * s + ox, bz = PILLAR_TOP.z * s + oz
+    let iCore = -1, iCoast = 0, best = -Infinity, far = -1
+    const lowY = minY + (maxY - minY) * 0.08, coreR = U.uRadius.value * 0.3
+    for (let i = 0; i < n; i++) {
+      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]
+      if (Math.hypot(x - cx, z - cz) < coreR && Math.hypot(x - bx, z - bz) > 0.35 && y > best) { best = y; iCore = i }
+      if (y < lowY) { const d = Math.hypot(x - cx, z - cz); if (d > far) { far = d; iCoast = i } }
+    }
+    const at = (i) => new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+    callouts.setCenter(new THREE.Vector3(cx, 0.3, cz))
+    callouts.setAnchor('main', iCore >= 0 ? at(iCore) : new THREE.Vector3(cx, 0.3, cz))
+    callouts.setAnchor('coast', at(iCoast))
+    callouts.setValue('coast', `颗粒 ${n.toLocaleString('en-US')} · 完整`)
+
     beacon = createBeacon(new THREE.Vector3(PILLAR_TOP.x * s + ox, PILLAR_TOP.y * s, PILLAR_TOP.z * s + oz), { uTime: U.uTime, pix: PIX })
+    callouts.setAnchor('signal', beacon.group.position.clone().add(new THREE.Vector3(0, 1.15, 0)))   // 红圈中心（beacon.js 的 RING_Y）
     U.uWaveO.value.set(beacon.group.position.x, beacon.group.position.z)
     beaconScene.add(beacon.group)
-    if (reduced) { beacon.start(true); beaconFired = true } else U.uReveal.value = minY - 0.05
+    if (reduced) { beacon.start(true); beaconFired = true; callouts.show() } else U.uReveal.value = minY - 0.05
     loaded = true
     status.classList.add('is-hidden')
     if (visible) revealStart = performance.now()
@@ -185,7 +203,7 @@ export function mountBlackShoresHolo(section) {
     fly = { t0: performance.now(), p0: camera.position.clone(), t1: controls.target.clone() }
     if (!loaded || reduced) return
     waveT0 = 0; U.uWave.value = -1; U.uWaveK.value = 0
-    beacon?.reset(); beaconFired = false
+    beacon?.reset(); beaconFired = false; callouts.hide()
     U.uReveal.value = minY - 0.05
     revealStart = performance.now()
   })
@@ -206,7 +224,7 @@ export function mountBlackShoresHolo(section) {
   canvas.addEventListener('pointerup', (e) => {
     if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return
     downAt = null
-    if (beaconHit(e.clientX, e.clientY) && !reduced) { waveT0 = performance.now(); waveK = 1; beacon?.surge(1) }
+    if (beaconHit(e.clientX, e.clientY) && !reduced) { waveT0 = performance.now(); waveK = 1; beacon?.surge(1); callouts.pulse() }
   })
 
   // 只在这一屏可见、且没被模块浮层盖住时渲染
@@ -220,7 +238,7 @@ export function mountBlackShoresHolo(section) {
       const k = Math.min(1, (performance.now() - revealStart) / 2600)
       const e = 1 - Math.pow(1 - k, 3)
       U.uReveal.value = (minY - 0.05) + (maxY - minY + 0.1) * e
-      if (k >= 1 && beacon && !beaconFired) { beaconFired = true; beacon.start() }
+      if (k >= 1 && beacon && !beaconFired) { beaconFired = true; beacon.start(); callouts.show() }
     }
     if (fly) {
       const k = Math.min(1, (performance.now() - fly.t0) / 900), e = k * k * (3 - 2 * k)
@@ -236,6 +254,7 @@ export function mountBlackShoresHolo(section) {
     beacon?.update(performance.now())
     controls.update(dt)
     composer.render()
+    callouts.update(camera)
   }
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
