@@ -23,7 +23,13 @@ export const HOLO_MAPS = {
   'black-shores': { dir: 'holo/', label: '黑海岸', extras: true },
   // view：默认（双击回正）镜头。az 水平方位（弧度，0 为正南 +z），el 俯角，dist 距离，ty 注视点高度
   // route：有 route.json（追车路线，bake-holo.py --route 生成），进场后画一条红线
-  'night-city': { dir: 'holo/night-city/', label: '夜之城', extras: false, route: true, view: { az: -Math.PI / 2, el: 0.3, dist: 5.0, ty: 0.3 } },
+  // beats：路线每个节点的剧情（顺序与 route.json 的 points 一一对应，原始标注见 tools/night-city-route.json）
+  'night-city': { dir: 'holo/night-city/', label: '夜之城', extras: false, route: true,
+    // boxes：在地图上框出的区域，烘焙坐标（米，与 route.json 同一坐标系）。
+    // 樱花广场：按「夜之城 · 联动剧情地点」图上的粉框换算——用路线点 1/7/13 拟合出图上约 4.17 米/像素，
+    // 粉框约为 UE X -118..287、Y -200..216；再按 bake-holo.py 的换算（X+380.34、Y+822.30、h+175）得到下面的值。地面取起点高度 h=-9，框高 80 米（屏幕瞄准框按这个立体范围投影）
+    boxes: [{ key: 'plaza', min: [262.8, 166, 622.3], max: [667.3, 246, 1038.3] }],
+    beats: ['追车起点', '隧道前 · 荒坂拦截', '骇入服务器 · 闸门开启', '亚当重锤现身', '骇入道岔 · 双轨列车', '列车之上 · 重锤导弹', '导弹炸毁桥梁', '急刹下桥 · 钩锁脱险', '双桥崩塌', '楼体倒塌', '导弹再袭', '最后一搏', '抵达摩天楼'], view: { az: -Math.PI / 2, el: 0.3, dist: 5.0, ty: 0.3 } },
 }
 
 // 数据下载与 DRACO 解码不占主线程，提前拉；挂载时直接用
@@ -46,6 +52,7 @@ export function preloadHolo(key) {
 export function mountHolo(section, key) {
   const { label, extras, view } = HOLO_MAPS[key]
   let route = null, routeStart = 0
+  const tmpV = new THREE.Vector3()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const canvas = document.createElement('canvas')
   canvas.className = 'holo-canvas'
@@ -54,7 +61,8 @@ export function mountHolo(section, key) {
   status.className = 'holo-status'
   status.textContent = '正在接收投影数据…'
   section.append(canvas, status)
-  const callouts = extras ? createCallouts(section, { reduced }) : null
+  const callouts = extras ? createCallouts(section, { reduced })
+    : HOLO_MAPS[key].route ? createCallouts(section, { reduced, preset: 'night-city' }) : null
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75))
@@ -193,6 +201,7 @@ export function mountHolo(section, key) {
 
     if (extras) addBlackShoresExtras(pos, n, s, ox, oz, cx, cz)
     if (routeData?.points?.length > 1) route = addRoute(routeData.points, s, ox, oz)
+    for (const b of HOLO_MAPS[key].boxes || []) addBox(b, s, ox, oz)
     if (reduced) { beacon?.start(true); beaconFired = true; callouts?.show() } else U.uReveal.value = minY - 0.05
     loaded = true
     status.classList.add('is-hidden')
@@ -215,7 +224,34 @@ export function mountHolo(section, key) {
     geo.instanceCount = reduced ? total : 0
     world.add(line)
     resize()
-    return { geo, mat, total }
+    // 引线：路程（glTF 米）和节点数；锚点先放在起点，画线时跟着绘制头走
+    let len = 0
+    for (let i = 0; i < points.length - 1; i++) len += Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1], points[i + 1][2] - points[i][2])
+    callouts?.setValue('route-len', `${(len / 1000).toFixed(2)} km`)
+    callouts?.setAnchor('route', reduced ? last : P[0])
+    // 每个节点在细分后的序号，用来判断红线画到了第几个剧情节点
+    const marks = [0]
+    for (let i = 0, acc = 0; i < P.length - 1; i++) { acc += Math.max(2, Math.ceil(P[i].distanceTo(P[i + 1]) / 0.02)); marks.push(acc) }
+    const r = { geo, mat, total, flat, marks }
+    showBeat(r, reduced ? total : 0)
+    return r
+  }
+
+  // 区域框：不画 3D 线（会被周围高楼挡住），把框的 8 个角交给引线层，每帧投影到屏幕画四角瞄准框
+  function addBox({ key: bk, min, max }, s, ox, oz) {
+    callouts?.setFrame(bk,
+      new THREE.Vector3(min[0] * s + ox, min[1] * s, min[2] * s + oz),
+      new THREE.Vector3(max[0] * s + ox, max[1] * s, max[2] * s + oz))
+  }
+
+  // 红线画到第 drawn 个细分段时，显示已经经过的最后一个剧情节点
+  function showBeat(r, drawn) {
+    const beats = HOLO_MAPS[key].beats
+    if (!beats || !callouts) return
+    let i = 0
+    while (i + 1 < r.marks.length && r.marks[i + 1] <= drawn) i++
+    callouts.setBeat(beats[i] || '')
+    callouts.setValue('route-node', `${String(i + 1).padStart(2, '0')} / ${r.marks.length}`)
   }
 
   // 黑海岸专属：引线锚点 + 红色光柱
@@ -258,7 +294,7 @@ export function mountHolo(section, key) {
     if (!loaded || reduced) return
     waveT0 = 0; U.uWave.value = -1; U.uWaveK.value = 0
     beacon?.reset(); beaconFired = false; callouts?.hide()
-    if (route) { route.geo.instanceCount = 0; routeStart = 0 }
+    if (route) { route.geo.instanceCount = 0; routeStart = 0; callouts?.setAnchor('route', tmpV.fromArray(route.flat, 0)); showBeat(route, 0) }
     U.uReveal.value = minY - 0.05
     revealStart = performance.now()
   })
@@ -306,8 +342,12 @@ export function mountHolo(section, key) {
       if (t > 2.8) { waveT0 = 0; U.uWave.value = -1; U.uWaveK.value = 0 }
     }
     if (route && routeStart) {
-      const k = Math.min(1, (performance.now() - routeStart) / 3200)
-      route.geo.instanceCount = Math.round(route.total * k * (2 - k))
+      // 约 10 秒匀速画完，让每个剧情节点都看得清（原先 3.2 秒 + 缓出，节点一闪而过）
+      const k = Math.min(1, (performance.now() - routeStart) / 10000)
+      route.geo.instanceCount = Math.round(route.total * k)
+      const h = route.geo.instanceCount * 3, f = route.flat
+      callouts?.setAnchor('route', tmpV.set(f[h], f[h + 1], f[h + 2]))
+      showBeat(route, route.geo.instanceCount)
       if (k >= 1) routeStart = 0
     }
     U.uPulse.value *= 0.94

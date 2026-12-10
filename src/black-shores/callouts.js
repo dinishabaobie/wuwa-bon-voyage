@@ -13,7 +13,8 @@ function el(tag, cls, html) {
   return e
 }
 
-export function createCallouts(section, { reduced = false } = {}) {
+// preset：'black-shores'（区域面板 + 光柱告警）或 'night-city'（追车路线）
+export function createCallouts(section, { reduced = false, preset = 'black-shores' } = {}) {
   const root = el('div', 'holo-ui')
   root.setAttribute('aria-hidden', 'false')
   const svg = document.createElementNS(SVG_NS, 'svg')
@@ -21,7 +22,23 @@ export function createCallouts(section, { reduced = false } = {}) {
   root.append(svg)
   section.append(root)
 
-  const defs = [
+  const defs = preset === 'night-city' ? [
+    {
+      // 追车红线：线头跟着路线的绘制头走，画完停在终点
+      key: 'route', side: 'left', cls: 'co co--signal co--route',
+      html: `
+        <div class="co-tags"><span class="is-alert">心域异象</span><span>R-3.4</span><i class="co-port"></i></div>
+        <p class="co-route-title">心之集域 · 夜之城</p>
+        <p class="co-route-beat" data-k="route-beat">—</p>
+        <p class="co-sig-freq">路程：<b data-k="route-len">—</b></p>
+        <p class="co-sig-freq">节点：<b data-k="route-node">—</b></p>`,
+    },
+    {
+      // 区域瞄准框：四角括号框住区域（每帧按立体范围投影），再从框角拉一根引线到左下的名字
+      key: 'plaza', frame: true, cls: 'co co-area',
+      html: '<div class="co-area-name">樱花广场<i class="co-port"></i></div>',
+    },
+  ] : [
     {
       key: 'main', side: 'left', cls: 'co co--main',
       html: `
@@ -45,10 +62,17 @@ export function createCallouts(section, { reduced = false } = {}) {
     const panel = el('div', d.cls, d.html)
     root.append(panel)
     const path = document.createElementNS(SVG_NS, 'path')
-    path.setAttribute('pathLength', '1')
-    path.classList.add('co-line', `co-line--${d.key}`)
+    if (d.frame) path.classList.add('co-frame', `co-frame--${d.key}`)
+    else { path.setAttribute('pathLength', '1'); path.classList.add('co-line', `co-line--${d.key}`) }
     svg.append(path)
-    return { ...d, panel, path, port: [0, 0], anchor: null, draw: 0, alpha: 1 }
+    let lead = null
+    if (d.frame) {
+      lead = document.createElementNS(SVG_NS, 'path')
+      lead.setAttribute('pathLength', '1')
+      lead.classList.add('co-line', `co-line--${d.key}`)
+      svg.append(lead)
+    }
+    return { ...d, panel, path, lead, port: [0, 0], anchor: null, draw: 0, alpha: 1 }
   })
   const byKey = Object.fromEntries(items.map((it) => [it.key, it]))
 
@@ -58,7 +82,9 @@ export function createCallouts(section, { reduced = false } = {}) {
     W = r.width; H = r.height
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
     for (const it of items) {
-      const p = it.panel.querySelector('.co-port').getBoundingClientRect()
+      const port = it.panel.querySelector('.co-port')
+      if (!port) continue
+      const p = port.getBoundingClientRect()
       it.port = [p.left + p.width / 2 - r.left, p.top + p.height / 2 - r.top]
     }
   }
@@ -74,15 +100,18 @@ export function createCallouts(section, { reduced = false } = {}) {
   function hide() {
     shownAt = 0
     root.classList.remove('is-on')
-    for (const it of items) { it.draw = 0; it.path.style.opacity = '0' }
+    for (const it of items) { it.draw = 0; it.path.style.opacity = '0'; if (it.lead) it.lead.style.opacity = '0' }
   }
 
   const v = new THREE.Vector3()
+  let cam = null
   function update(camera) {
+    cam = camera
     if (!shownAt) return
     const now = performance.now()
     const mid = (() => { v.copy(center).project(camera); return (v.x + 1) / 2 * W })()
     items.forEach((it, i) => {
+      if (it.frame) { if (it.corners) drawFrame(it, now); return }
       if (!it.anchor) return
       v.copy(it.anchor).project(camera)
       const ax = (v.x + 1) / 2 * W, ay = (1 - v.y) / 2 * H
@@ -112,17 +141,60 @@ export function createCallouts(section, { reduced = false } = {}) {
     })
   }
 
+  // 四角瞄准框：8 个角投影到屏幕取外接矩形，四个角各画一个 L；进场时从大往里收拢
+  function drawFrame(it, now) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, behind = false
+    for (const c of it.corners) {
+      v.copy(c).project(cam)
+      if (v.z > 1) behind = true
+      const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+    }
+    const t = shownAt < 0 ? 1 : Math.min(1, Math.max(0, (now - shownAt - 600) / 700))
+    const e = 1 - Math.pow(1 - t, 3), pad = 8 + (1 - e) * 40
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad
+    const L = Math.max(8, Math.min(22, (x1 - x0) * 0.22, (y1 - y0) * 0.22))
+    const f = (n) => n.toFixed(1)
+    it.path.setAttribute('d',
+      `M${f(x0)},${f(y0 + L)} V${f(y0)} H${f(x0 + L)} M${f(x1 - L)},${f(y0)} H${f(x1)} V${f(y0 + L)}` +
+      ` M${f(x1)},${f(y1 - L)} V${f(y1)} H${f(x1 - L)} M${f(x0 + L)},${f(y1)} H${f(x0)} V${f(y1 - L)}`)
+    const a = behind ? 0 : e
+    it.path.style.opacity = op(a)
+    // 引线：框收拢后，从名字的接线口拉到离它最近的框角（折线规则同其他引线）
+    const [px, py] = it.port
+    const cx = Math.abs(px - x0) < Math.abs(px - x1) ? x0 : x1, cy = Math.abs(py - y0) < Math.abs(py - y1) ? y0 : y1
+    const tl = shownAt < 0 ? 1 : Math.min(1, Math.max(0, (now - shownAt - 1300) / 700))
+    const dl = 1 - Math.pow(1 - tl, 3)
+    const dx = cx - px, dy = cy - py, dir = Math.sign(dx) || 1
+    const run = Math.max(Math.min(28, Math.abs(dx) * 0.5), Math.abs(dx) - Math.abs(dy))
+    it.lead.setAttribute('d', `M${f(px)},${f(py)} H${f(px + dir * run)} L${f(cx)},${f(cy)}`)
+    it.lead.style.strokeDashoffset = op(1 - dl)
+    it.lead.style.opacity = op(behind ? 0 : Math.min(1, dl * 3))
+    it.panel.style.opacity = op(behind ? 0 : 1)
+  }
+
   const center = new THREE.Vector3()
   return {
     show, hide, update, measure,
     setCenter(c) { center.copy(c) },
-    setAnchor(key, p) { byKey[key].anchor = p.clone() },
+    // 区域框的立体范围（两个对角点）
+    setFrame(key, a, b) {
+      byKey[key].corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? b.x : a.x, i & 2 ? b.y : a.y, i & 4 ? b.z : a.z))
+    },
+    setAnchor(key, p) { const it = byKey[key]; if (it.anchor) it.anchor.copy(p); else it.anchor = p.clone() },
     // 点击光柱：告警面板闪一下，心电线短暂出现一次回响
     pulse() {
-      const p = byKey.signal.panel
+      const p = byKey.signal?.panel
+      if (!p) return
       p.classList.remove('is-surge'); void p.offsetWidth; p.classList.add('is-surge')
       clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('is-surge'), 1900)
     },
     setValue(key, text) { const n = root.querySelector(`[data-k="${key}"]`); if (n) n.textContent = text },
+    // 换一个剧情节点：文字更新并带一下进场动画
+    setBeat(text) {
+      const n = root.querySelector('[data-k="route-beat"]')
+      if (!n || n.textContent === text) return
+      n.textContent = text; n.classList.remove('is-tick'); void n.offsetWidth; n.classList.add('is-tick')
+    },
   }
 }
