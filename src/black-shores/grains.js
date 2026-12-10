@@ -32,7 +32,7 @@ export function grainMaterial(U, extra) {
         gl_PointSize = S;
         gl_Position = projectionMatrix * mv;
         float under = mix(0.12, 1.0, smoothstep(-0.04, 0.005, home.y));   // 海面以下压暗
-        float edge = smoothstep(uRadius, uRadius * 0.6, length(home.xz - uCenter));
+        float edge = (1.0 - smoothstep(uRadius * 0.6, uRadius, length(home.xz - uCenter)));
         vA = under * edge * (1.0 - s * 0.85) * (0.55 + 0.45 * seed) * (1.0 + uPulse * 0.8);
         vA *= 1.0 + band * 1.1;
         vA *= min(1.0, ps * ps / (S * S));   // 亚像素颗粒移动时会闪：画到 uMinPx 大，按面积降亮度

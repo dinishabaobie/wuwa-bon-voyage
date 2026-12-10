@@ -1,4 +1,4 @@
-// 开场背景的字符雨（Solaris3 通用语字形 + 数字）
+// 开场背景的字符雨（文字对照表的索拉里斯通用体 + 鸣潮数码管数字）
 export class DataRain {
   constructor(canvas) {
     this.canvas = canvas
@@ -15,7 +15,7 @@ export class DataRain {
     this._loop = this._loop.bind(this)
     // 等字体就绪再开跑，避免首帧用回退字形
     if (document.fonts && document.fonts.load) {
-      document.fonts.load(`${this.fontSize}px Solaris3`).finally(() => this._raf = requestAnimationFrame(this._loop))
+      Promise.all([document.fonts.load(`${this.fontSize}px TethysSolaris`, 'A'), document.fonts.load(`${this.fontSize}px TethysSolaris`, '0')]).finally(() => this._raf = requestAnimationFrame(this._loop))
     } else {
       this._raf = requestAnimationFrame(this._loop)
     }
@@ -50,7 +50,7 @@ export class DataRain {
     const fs = this.fontSize
     ctx.fillStyle = 'rgba(4, 5, 12, 0.16)'
     ctx.fillRect(0, 0, this.w, this.h)
-    ctx.font = `${fs}px Solaris3, monospace`
+    ctx.font = `${fs}px TethysSolaris, monospace`
     ctx.textBaseline = 'top'
 
     for (let i = 0; i < this.cols; i++) {

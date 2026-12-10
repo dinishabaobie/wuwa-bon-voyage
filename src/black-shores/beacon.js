@@ -55,7 +55,7 @@ export function createBeacon(anchor, opts = {}) {
         float ps = (halo > 0.5 ? 1.4 + s : 1.0 + 0.8 * s) * uPix * (4.0 / -mv.z);
         gl_PointSize = clamp(ps, 1.0, 8.0 * uPix);
         gl_Position = projectionMatrix * mv;
-        float fade = smoothstep(1.0, 0.5, y) * smoothstep(0.0, 0.02, y);
+        float fade = (1.0 - smoothstep(0.5, 1.0, y)) * smoothstep(0.0, 0.02, y);
         vA = shown * (fade * (halo > 0.5 ? 0.18 : 0.75) * (0.5 + 0.5 * s)) * min(1.0, ps * ps) * (1.0 + uSurge * 0.9);
         vHot = halo > 0.5 ? 0.0 : 0.45;
       }`,
@@ -104,7 +104,7 @@ export function createBeacon(anchor, opts = {}) {
         gl_PointSize = clamp(ps, 1.0, 7.0 * uPix);
         gl_Position = projectionMatrix * mv;
         vA = data.x * (0.55 + 0.45 * data.z) * smoothstep(0.0, 0.15, uOpen) * min(1.0, ps * ps) * (1.0 + uSurge * 0.8);
-        vHot = smoothstep(0.25, 0.0, position.x) * 0.55;
+        vHot = (1.0 - smoothstep(0.0, 0.25, position.x)) * 0.55;
       }`,
     fragmentShader: FRAG,
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,

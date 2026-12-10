@@ -1,3 +1,4 @@
+import './tethys-fonts.css'
 import './style.css'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -106,7 +107,7 @@ const CHAPTERS = [
     bg: '#0b0a16', accent: '#e57a90', photo: 'photos/anyuan.jpg',
   },
   {
-    id: 'cyberpunk', num: 'cyberpunk', title: '赛博朋克-边缘幻梦',
+    id: 'cyberpunk', num: 'cyberpunk', title: '赛博朋克-边缘幻梦', holo: 'night-city',
     en: 'CYBERPUNK · EDGE OF DREAMS',
     desc: '人们都说夜之城没有活着的传奇，可这一次，你终于能好好道一次别——<br/>勇敢的向前奔跑吧，露西，你所珍视的人已为你扫平前路荆棘，而你深爱的人正在路的尽头等你。',
     cast: ['露西', '丽贝卡'],
@@ -178,6 +179,8 @@ app.innerHTML = `
   <section class="chapter-holo" id="black-shores" data-bg="#03060c" data-accent="${HERO.accent}" data-nav="black-shores" aria-label="黑海岸"></section>
   ${CHAPTERS.map((c) => `
     ${(() => {
+      // 全息页：整屏只放颗粒地图
+      if (c.holo) return `<section class="chapter-holo" id="${c.id}" data-bg="${c.bg}" data-accent="${c.accent}" data-nav="${c.num}" aria-label="${c.title}"></section>`
       const region = REGION_LABELS[c.num] || c.num
       const dossierId = c.ver || (/^\d/.test(c.num) ? c.num : region.slice(0, 4))
       const headTitle = `
@@ -221,27 +224,41 @@ app.innerHTML = `
   </section>
 `
 
-// 黑海岸全息：进入首页就在后台下载 three.js 和颗粒数据（不占主线程）；
-// 无 WebGL2 或自动化测试浏览器里不挂载
+// 全息地图（黑海岸、夜之城）：无 WebGL2 或自动化测试浏览器里不挂载。
+// 黑海岸进入首页就在后台下载数据，首屏动画播完趁空闲组装；夜之城离屏幕还有两屏时才开始下载。
+// 组装（解析颗粒）要占主线程，所以开始往下滑到那一屏时立刻做
+const HOLO_SECTIONS = [
+  { id: 'black-shores', key: 'black-shores', eager: true },
+  { id: 'cyberpunk', key: 'night-city', eager: false },
+]
 let holoArmed = false
 function armHolo() {
   if (holoArmed) return
   holoArmed = true
-  if (!__HOLO_DATA__ || navigator.webdriver || !document.createElement('canvas').getContext('webgl2')) return
-  const holoSection = document.getElementById('black-shores')
-  const mod = import('./black-shores/holo.js')
-  mod.then((m) => m.preloadBlackShoresHolo()).catch((err) => console.warn('黑海岸全息加载失败', err))
-  // 组装（解析颗粒）要占主线程：首屏入场动画播完后趁空闲做，或者开始往下滑时立刻做
-  let mounted = false
-  const mount = () => {
-    if (mounted) return
-    mounted = true
-    io.disconnect()
-    mod.then((m) => m.mountBlackShoresHolo(holoSection)).catch(() => {})
+  if (navigator.webdriver || !document.createElement('canvas').getContext('webgl2')) return
+  let mod = null
+  const load = () => (mod ||= import('./black-shores/holo.js'))
+  for (const { id, key, eager } of HOLO_SECTIONS) {
+    const section = document.getElementById(id)
+    if (!__HOLO_DATA__[key] || !section) continue
+    const preload = () => load().then((m) => m.preloadHolo(key)).catch((err) => console.warn(`${key} 全息加载失败`, err))
+    let mounted = false
+    const mount = () => {
+      if (mounted) return
+      mounted = true
+      io.disconnect(); near.disconnect()
+      load().then((m) => m.mountHolo(section, key)).catch(() => {})
+    }
+    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) mount() }, { rootMargin: '0px 0px -2px 0px' })  // 贴边也算相交，留 2px 才是真的开始往下滑
+    io.observe(section)
+    const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) preload() }, { rootMargin: '200% 0px 200% 0px' })
+    if (eager) {
+      preload()
+      setTimeout(() => (window.requestIdleCallback || setTimeout)(mount), 2200)
+    } else {
+      near.observe(section)
+    }
   }
-  const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) mount() }, { rootMargin: '0px 0px -2px 0px' })  // 贴边也算相交，留 2px 才是真的开始往下滑
-  io.observe(holoSection)
-  setTimeout(() => (window.requestIdleCallback || setTimeout)(mount), 2200)
 }
 
 // 时间轴导航
@@ -320,6 +337,7 @@ navSections.forEach((section) => {
 
 // 章节动画
 CHAPTERS.forEach((c) => {
+  if (c.holo) return   // 全息页没有文字和图片
   const section = document.getElementById(c.id)
   const titleChars = splitChars(section.querySelector('.ch-title'))
   const figure = section.querySelector('.ch-figure')
@@ -414,7 +432,7 @@ CHAPTERS.forEach((c) => {
   } else {
   const dataRain = new DataRain(loader.querySelector('#data-rain'))
 
-  // 开场代码：拉丁字母用 Solaris3 渲染成「通用语」字形，note 行是可读中文
+  // 开场代码：拉丁字母用索拉里斯通用体渲染成「通用语」字形，note 行是可读中文
   // k: code | note | gap；sp: 打字快慢系数（<1 更快）；hold: 打完后停顿秒数
   const BOOT_LINES = [
     { k: 'code', s: '#access <Tethys.Core>', sp: 1.25 },

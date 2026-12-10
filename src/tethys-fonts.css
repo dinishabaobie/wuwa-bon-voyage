@@ -1,0 +1,16 @@
+/* 文字对照表（TETHYS-app）的全部字体。字形版权归原作者，仅限非商业用途。
+   只声明不下载：页面真正用到某个字体时浏览器才会去取。 */
+@font-face { font-family: 'TethysSOL'; src: url('./assets/tethys-fonts/sol.ttf') format('truetype'); font-display: block; } /* 索拉里斯通用体：字母、标点 */
+@font-face { font-family: 'TethysNUM'; src: url('./assets/tethys-fonts/num.ttf') format('truetype'); font-display: block; } /* 鸣潮数码管：0-9 */
+@font-face { font-family: 'TethysLAG'; src: url('./assets/tethys-fonts/lag.ttf') format('truetype'); font-display: block; } /* 拉古那花体 */
+@font-face { font-family: 'TethysQIQ'; src: url('./assets/tethys-fonts/qiq.ttf') format('truetype'); font-display: block; } /* 七丘文字 */
+@font-face { font-family: 'TethysLAH'; src: url('./assets/tethys-fonts/lah.ttf') format('truetype'); font-display: block; } /* 拉海洛文字：数字、字母、希腊字母 */
+@font-face { font-family: 'TethysOLD'; src: url('./assets/tethys-fonts/old.ttf') format('truetype'); font-display: block; } /* 鸣潮旧体 */
+@font-face { font-family: 'TethysRIB'; src: url('./assets/tethys-fonts/rib.ttf') format('truetype'); font-display: block; } /* 黎那汐塔丝带体 */
+
+/* 组合：索拉里斯通用体的字母 + 鸣潮数码管的数字 */
+@font-face { font-family: 'TethysSolaris'; src: url('./assets/tethys-fonts/sol.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'TethysSolaris'; src: url('./assets/tethys-fonts/num.ttf') format('truetype'); unicode-range: U+0030-0039; font-display: block; }
+
+/* 只含数字：放在任意字体栈最前面，就能让 0-9 显示成索拉里斯数字，其余字符照旧 */
+@font-face { font-family: 'TethysDigits'; src: url('./assets/tethys-fonts/num.ttf') format('truetype'); unicode-range: U+0030-0039; font-display: block; }

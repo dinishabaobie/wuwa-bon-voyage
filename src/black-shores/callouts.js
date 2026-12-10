@@ -25,41 +25,19 @@ export function createCallouts(section, { reduced = false } = {}) {
     {
       key: 'main', side: 'left', cls: 'co co--main',
       html: `
-        <div class="co-tags"><span>档案 R-1.3</span><span>TETHYS</span></div>
-        <p class="co-kicker">THE BLACK SHORES</p>
-        <h2 class="co-title">黑海岸<i class="co-port"></i></h2>
-        <div class="co-status"><span class="co-status-tag">区域状态</span><span class="co-status-val">泰提斯 · 校正后运转</span></div>
+        <div class="co-status"><span class="co-status-tag">区域状态</span><span class="co-status-val">泰提斯 · 校正后运转</span><i class="co-port"></i></div>
         <dl class="co-metrics">
           <div><dt>核心系统</dt><dd>泰提斯</dd></div>
           <div><dt>管理者</dt><dd>守岸人</dd></div>
-          <div><dt>持续观测</dt><dd>10,000+ 年</dd></div>
-        </dl>
-        <p class="co-hint">→ 拖动旋转 · 点击光柱 · 双击回正</p>`,
+        </dl>`,
     },
     {
       // 红色光柱：泰提斯对黎那汐塔岁主信号熄灭的告警标记
       key: 'signal', side: 'right', cls: 'co co--signal',
       html: `
-        <div class="co-tags"><i class="co-port"></i><span class="is-alert">ALERT</span><span>VER 2.0</span></div>
-        <p class="co-kicker">SENTINEL SIGNAL · LOST</p>
-        <p class="co-sig-loc">黎那汐塔 · 岁主</p>
-        <h3 class="co-sig-name">英白拉多</h3>
-        <svg class="co-ecg" viewBox="0 0 220 36" preserveAspectRatio="none" aria-hidden="true">
-          <path class="co-ecg-flat" pathLength="1" d="M0,18 H34 L38,18 L42,5 L46,31 L50,18 H86 L90,18 L93,11 L96,25 L99,18 H220" />
-          <path class="co-ecg-echo" pathLength="1" d="M0,18 H150 L156,18 L161,2 L166,34 L171,18 H220" />
-        </svg>
-        <dl class="co-metrics">
-          <div><dt>当前频率</dt><dd class="warn">0.00 Hz · 静默</dd></div>
-          <div><dt>泰缇斯判定</dt><dd class="warn">高维信标失联</dd></div>
-        </dl>
-        <p class="co-sig-note" data-k="signal-note">红色光柱 · 岁主信号熄灭告警</p>`,
-    },
-    {
-      key: 'coast', side: 'left', cls: 'co co--mini co--bl', fade: true,
-      html: `
-        <div class="co-tags"><span>SCAN 03</span><i class="co-port"></i></div>
-        <p class="co-mini-title">海岸线采样</p>
-        <p class="co-mini-val" data-k="coast">—</p>`,
+        <div class="co-tags"><i class="co-port"></i><span class="is-alert">频率异常</span><span>R-2.2</span></div>
+        <p class="co-sig-title">IMPERATOR</p>
+        <p class="co-sig-freq">频率：<b>0.00 Hz</b></p>`,
     },
   ]
 
@@ -69,21 +47,10 @@ export function createCallouts(section, { reduced = false } = {}) {
     const path = document.createElementNS(SVG_NS, 'path')
     path.setAttribute('pathLength', '1')
     path.classList.add('co-line', `co-line--${d.key}`)
-    const mark = document.createElementNS(SVG_NS, 'rect')
-    mark.classList.add('co-mark', `co-mark--${d.key}`)
-    mark.setAttribute('width', '6'); mark.setAttribute('height', '6')
-    const ring = document.createElementNS(SVG_NS, 'circle')
-    ring.classList.add('co-ring', `co-ring--${d.key}`)
-    ring.setAttribute('r', '9')
-    svg.append(path, ring, mark)
-    return { ...d, panel, path, mark, ring, port: [0, 0], anchor: null, draw: 0, alpha: 1 }
+    svg.append(path)
+    return { ...d, panel, path, port: [0, 0], anchor: null, draw: 0, alpha: 1 }
   })
   const byKey = Object.fromEntries(items.map((it) => [it.key, it]))
-
-  // 坐标读数：跟着光柱锚点走
-  const coord = document.createElementNS(SVG_NS, 'text')
-  coord.classList.add('co-coord')
-  svg.append(coord)
 
   let W = 1, H = 1
   function measure() {
@@ -107,6 +74,7 @@ export function createCallouts(section, { reduced = false } = {}) {
   function hide() {
     shownAt = 0
     root.classList.remove('is-on')
+    for (const it of items) { it.draw = 0; it.path.style.opacity = '0' }
   }
 
   const v = new THREE.Vector3()
@@ -140,17 +108,7 @@ export function createCallouts(section, { reduced = false } = {}) {
       it.path.setAttribute('d', `M${px.toFixed(1)},${py.toFixed(1)} H${ex.toFixed(1)} L${ax.toFixed(1)},${ay.toFixed(1)}`)
       it.path.style.strokeDashoffset = op(1 - it.draw)
       it.path.style.opacity = op(a)
-      const on = it.draw > 0.98 ? a : 0
-      it.mark.setAttribute('x', (ax - 3).toFixed(1)); it.mark.setAttribute('y', (ay - 3).toFixed(1))
-      it.mark.style.opacity = op(on)
-      it.ring.setAttribute('cx', ax.toFixed(1)); it.ring.setAttribute('cy', ay.toFixed(1))
-      it.ring.style.opacity = op(on)
       it.panel.style.opacity = op(it.fade ? it.alpha : 1)
-      if (it.key === 'signal') {
-        coord.setAttribute('x', (ax + 14).toFixed(1)); coord.setAttribute('y', (ay + 22).toFixed(1))
-        coord.textContent = `0.00 Hz  ·  X ${it.anchor.x.toFixed(2)}  Z ${it.anchor.z.toFixed(2)}`
-        coord.style.opacity = op(on * 0.8)
-      }
     })
   }
 

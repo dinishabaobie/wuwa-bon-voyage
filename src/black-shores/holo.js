@@ -1,4 +1,5 @@
-// 黑海岸全息颗粒地图：预烘焙颗粒 + 只写深度的遮挡模型（挡住背面的颗粒）
+// 全息颗粒地图：预烘焙颗粒 + 只写深度的遮挡模型（挡住背面的颗粒）。
+// 黑海岸和夜之城共用；光柱、引线标注只在黑海岸开。数据由 tools/bake-holo.py 烘焙。
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
@@ -7,6 +8,9 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { Line2 } from 'three/addons/lines/Line2.js'
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { grainMaterial } from './grains.js'
 import { createBeacon, PILLAR_TOP } from './beacon.js'
 import { createSea } from './sea.js'
@@ -14,29 +18,43 @@ import { createCallouts } from './callouts.js'
 
 const BASE = import.meta.env.BASE_URL
 
-// 数据下载与 DRACO 解码不占主线程，进入首页就先拉；挂载时直接用
-let dataPromise = null
-export function preloadBlackShoresHolo() {
-  if (!dataPromise) {
-    const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(`${BASE}draco/`))
-    dataPromise = Promise.all([
-      fetch(`${BASE}holo/grains.bin`).then((r) => { if (!r.ok) throw new Error('grains ' + r.status); return r.arrayBuffer() }),
-      loader.loadAsync(`${BASE}holo/occluder.glb`),
-    ])
-  }
-  return dataPromise
+// 每张地图的数据目录（public 下）
+export const HOLO_MAPS = {
+  'black-shores': { dir: 'holo/', label: '黑海岸', extras: true },
+  // view：默认（双击回正）镜头。az 水平方位（弧度，0 为正南 +z），el 俯角，dist 距离，ty 注视点高度
+  // route：有 route.json（追车路线，bake-holo.py --route 生成），进场后画一条红线
+  'night-city': { dir: 'holo/night-city/', label: '夜之城', extras: false, route: true, view: { az: -Math.PI / 2, el: 0.3, dist: 5.0, ty: 0.3 } },
 }
 
-export function mountBlackShoresHolo(section) {
+// 数据下载与 DRACO 解码不占主线程，提前拉；挂载时直接用
+const dataPromises = {}
+let dracoLoader = null
+export function preloadHolo(key) {
+  if (!dataPromises[key]) {
+    const dir = HOLO_MAPS[key].dir
+    dracoLoader ||= new DRACOLoader().setDecoderPath(`${BASE}draco/`)
+    const loader = new GLTFLoader().setDRACOLoader(dracoLoader)
+    dataPromises[key] = Promise.all([
+      fetch(`${BASE}${dir}grains.bin`).then((r) => { if (!r.ok) throw new Error('grains ' + r.status); return r.arrayBuffer() }),
+      loader.loadAsync(`${BASE}${dir}occluder.glb`),
+      HOLO_MAPS[key].route ? fetch(`${BASE}${dir}route.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null,
+    ])
+  }
+  return dataPromises[key]
+}
+
+export function mountHolo(section, key) {
+  const { label, extras, view } = HOLO_MAPS[key]
+  let route = null, routeStart = 0
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const canvas = document.createElement('canvas')
   canvas.className = 'holo-canvas'
-  canvas.setAttribute('aria-label', '黑海岸全息投影，拖动旋转，双击回正')
+  canvas.setAttribute('aria-label', `${label}全息投影，拖动旋转，双击回正`)
   const status = document.createElement('p')
   status.className = 'holo-status'
   status.textContent = '正在接收投影数据…'
   section.append(canvas, status)
-  const callouts = createCallouts(section, { reduced })
+  const callouts = extras ? createCallouts(section, { reduced }) : null
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75))
@@ -83,10 +101,12 @@ export function mountBlackShoresHolo(section) {
     uWaveO: { value: new THREE.Vector2() },
   }
 
+  // 边缘颗粒在淡出（grains.js 同一条曲线），遮挡也按同样比例逐像素抖动着淡出：
+  // 全遮会显出黑色剪影，全不遮会透出楼里每层的颗粒叠成亮斑
   const depthMat = new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: 'uniform float uReveal, uRadius; uniform vec2 uCenter; varying vec3 vW; void main(){ if (vW.y > uReveal || length(vW.xz - uCenter) > uRadius) discard; gl_FragColor = vec4(0.0); }',
+    fragmentShader: 'uniform float uReveal, uRadius; uniform vec2 uCenter; varying vec3 vW; void main(){ if (vW.y > uReveal) discard; float fade = 1.0 - smoothstep(uRadius * 0.6, uRadius, length(vW.xz - uCenter)); if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > fade) discard; gl_FragColor = vec4(0.0); }',
     colorWrite: false, side: THREE.DoubleSide,
     polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8,
   })
@@ -112,13 +132,13 @@ export function mountBlackShoresHolo(section) {
         vec3 p = position;
         float span = ${(coneH * 1.6).toFixed(3)};
         p.y = ${BASE_Y.toFixed(3)} + mod(p.y - ${BASE_Y.toFixed(3)} + uTime * 0.05 * seed * uScanSpeed, span);
-        vA = smoothstep(span, span * 0.4, p.y - ${BASE_Y.toFixed(3)}) * (0.4 + 0.6 * seed);
+        vA = (1.0 - smoothstep(span * 0.4, span, p.y - ${BASE_Y.toFixed(3)})) * (0.4 + 0.6 * seed);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float ps = (2.2 + seed * 2.0) * uPix * (3.0 / -mv.z);
         gl_PointSize = max(ps, 1.0); vA *= min(1.0, ps * ps);
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: 'varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(0.72, 0.8, 0.88) * smoothstep(0.5, 0.0, d) * vA * 0.7, 1.0); }',
+    fragmentShader: 'varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(vec3(0.72, 0.8, 0.88) * (1.0 - smoothstep(0.0, 0.5, d)) * vA * 0.7, 1.0); }',
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
   }))
   particles.renderOrder = 4
@@ -127,7 +147,7 @@ export function mountBlackShoresHolo(section) {
   let mapRoot = null, minY = 0, maxY = 1, beacon = null, beaconFired = false
   let loaded = false, revealStart = 0, visible = false
   async function loadBaked() {
-    const [buf, occ] = await preloadBlackShoresHolo()
+    const [buf, occ, routeData] = await preloadHolo(key)
     const dv = new DataView(buf)
     if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== 'HHAG') throw new Error('bad grains file')
     const count = dv.getUint32(8, true), f = (i) => dv.getFloat32(12 + i * 4, true)
@@ -137,8 +157,13 @@ export function mountBlackShoresHolo(section) {
     const ox = -(mmin[0] + mmax[0]) / 2 * s, oz = -(mmin[2] + mmax[2]) / 2 * s
     U.uCenter.value.set(ccx * s + ox, ccz * s + oz); U.uRadius.value = R * s
     const cx = U.uCenter.value.x, cz = U.uCenter.value.y
-    HOME_TARGET.set(cx, 0.45, cz); controls.target.copy(HOME_TARGET)
-    HOME_POS.set(cx, 3.0, cz + 6.2); camera.position.copy(HOME_POS)
+    if (view) {
+      HOME_TARGET.set(cx, view.ty, cz)
+      HOME_POS.set(cx + view.dist * Math.sin(view.az) * Math.cos(view.el), view.ty + view.dist * Math.sin(view.el), cz + view.dist * Math.cos(view.az) * Math.cos(view.el))
+    } else {
+      HOME_TARGET.set(cx, 0.45, cz); HOME_POS.set(cx, 3.0, cz + 6.2)
+    }
+    controls.target.copy(HOME_TARGET); camera.position.copy(HOME_POS)
     minY = Math.max(mmin[1] * s, -0.15); maxY = mmax[1] * s
 
     const n = Math.min(count, reduced ? 150000 : 450000)
@@ -166,32 +191,52 @@ export function mountBlackShoresHolo(section) {
     mapRoot.traverse((o) => { if (o.isMesh) { o.material = depthMat; o.renderOrder = 0; o.frustumCulled = false } })
     world.add(mapRoot)
 
-    // 引线锚点：黑海岸面板钉在岛中央的地表（避开光柱）；告警面板钉在光柱红圈；海岸标注取离中心最远的低处颗粒
-    const bx = PILLAR_TOP.x * s + ox, bz = PILLAR_TOP.z * s + oz
-    let iCore = -1, iCoast = 0, best = -Infinity, far = -1
-    const lowY = minY + (maxY - minY) * 0.08, coreR = U.uRadius.value * 0.3
-    for (let i = 0; i < n; i++) {
-      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]
-      if (Math.hypot(x - cx, z - cz) < coreR && Math.hypot(x - bx, z - bz) > 0.35 && y > best) { best = y; iCore = i }
-      if (y < lowY) { const d = Math.hypot(x - cx, z - cz); if (d > far) { far = d; iCoast = i } }
+    if (extras) addBlackShoresExtras(pos, n, s, ox, oz, cx, cz)
+    if (routeData?.points?.length > 1) route = addRoute(routeData.points, s, ox, oz)
+    if (reduced) { beacon?.start(true); beaconFired = true; callouts?.show() } else U.uReveal.value = minY - 0.05
+    loaded = true
+    status.classList.add('is-hidden')
+    if (visible) revealStart = performance.now()
+  }
+  // 路线红线：每段细分成小段，进场后按顺序一段段画出来（geometry.instanceCount）
+  function addRoute(points, s, ox, oz) {
+    const P = points.map(([x, y, z]) => new THREE.Vector3(x * s + ox, y * s, z * s + oz))
+    const flat = []
+    for (let i = 0; i < P.length - 1; i++) {
+      const steps = Math.max(2, Math.ceil(P[i].distanceTo(P[i + 1]) / 0.02))
+      for (let k = 0; k < steps; k++) { const q = P[i].clone().lerp(P[i + 1], k / steps); flat.push(q.x, q.y, q.z) }
     }
-    const at = (i) => new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+    const last = P[P.length - 1]; flat.push(last.x, last.y, last.z)
+    const geo = new LineGeometry(); geo.setPositions(flat)
+    const mat = new LineMaterial({ color: 0xff3b52, linewidth: 2.4, transparent: true, opacity: 0.95, depthWrite: false })
+    const line = new Line2(geo, mat)
+    line.renderOrder = 6; line.frustumCulled = false
+    const total = flat.length / 3 - 1
+    geo.instanceCount = reduced ? total : 0
+    world.add(line)
+    resize()
+    return { geo, mat, total }
+  }
+
+  // 黑海岸专属：引线锚点 + 红色光柱
+  function addBlackShoresExtras(pos, n, s, ox, oz, cx, cz) {
+    // 黑海岸面板钉在光柱右侧那座圆顶建筑的顶上；告警面板钉在光柱红圈
+    const DOME = [0.10, 0.85], domeYs = []
+    for (let i = 0; i < n; i++) {
+      if (Math.hypot(pos[i * 3] - DOME[0], pos[i * 3 + 2] - DOME[1]) < 0.12) domeYs.push(i)
+    }
+    domeYs.sort((a, b) => pos[a * 3 + 1] - pos[b * 3 + 1])
+    const iTop = domeYs[Math.floor(domeYs.length * 0.995)]
     callouts.setCenter(new THREE.Vector3(cx, 0.3, cz))
-    callouts.setAnchor('main', iCore >= 0 ? at(iCore) : new THREE.Vector3(cx, 0.3, cz))
-    callouts.setAnchor('coast', at(iCoast))
-    callouts.setValue('coast', `颗粒 ${n.toLocaleString('en-US')} · 完整`)
+    callouts.setAnchor('main', iTop != null ? new THREE.Vector3(pos[iTop * 3], pos[iTop * 3 + 1], pos[iTop * 3 + 2]) : new THREE.Vector3(cx, 0.3, cz))
 
     beacon = createBeacon(new THREE.Vector3(PILLAR_TOP.x * s + ox, PILLAR_TOP.y * s, PILLAR_TOP.z * s + oz), { uTime: U.uTime, pix: PIX })
     callouts.setAnchor('signal', beacon.group.position.clone().add(new THREE.Vector3(0, 1.15, 0)))   // 红圈中心（beacon.js 的 RING_Y）
     U.uWaveO.value.set(beacon.group.position.x, beacon.group.position.z)
     beaconScene.add(beacon.group)
-    if (reduced) { beacon.start(true); beaconFired = true; callouts.show() } else U.uReveal.value = minY - 0.05
-    loaded = true
-    status.classList.add('is-hidden')
-    if (visible) revealStart = performance.now()
   }
   loadBaked().catch((err) => {
-    console.warn('黑海岸投影数据未载入', err)
+    console.warn(`${label}投影数据未载入`, err)
     status.textContent = '投影数据未接入'
   })
 
@@ -200,6 +245,7 @@ export function mountBlackShoresHolo(section) {
     if (!w || !h) return
     PIX.value = renderer.getPixelRatio() * h / 1100
     renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h)
+    route?.mat.resolution.set(w, h)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
   }
@@ -211,7 +257,8 @@ export function mountBlackShoresHolo(section) {
     fly = { t0: performance.now(), p0: camera.position.clone(), t1: controls.target.clone() }
     if (!loaded || reduced) return
     waveT0 = 0; U.uWave.value = -1; U.uWaveK.value = 0
-    beacon?.reset(); beaconFired = false; callouts.hide()
+    beacon?.reset(); beaconFired = false; callouts?.hide()
+    if (route) { route.geo.instanceCount = 0; routeStart = 0 }
     U.uReveal.value = minY - 0.05
     revealStart = performance.now()
   })
@@ -232,7 +279,7 @@ export function mountBlackShoresHolo(section) {
   canvas.addEventListener('pointerup', (e) => {
     if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return
     downAt = null
-    if (beaconHit(e.clientX, e.clientY) && !reduced) { waveT0 = performance.now(); waveK = 1; beacon?.surge(1); callouts.pulse() }
+    if (beaconHit(e.clientX, e.clientY) && !reduced) { waveT0 = performance.now(); waveK = 1; beacon?.surge(1); callouts?.pulse() }
   })
 
   // 只在这一屏可见、且没被模块浮层盖住时渲染
@@ -246,7 +293,7 @@ export function mountBlackShoresHolo(section) {
       const k = Math.min(1, (performance.now() - revealStart) / 2600)
       const e = 1 - Math.pow(1 - k, 3)
       U.uReveal.value = (minY - 0.05) + (maxY - minY + 0.1) * e
-      if (k >= 1 && beacon && !beaconFired) { beaconFired = true; beacon.start(); callouts.show() }
+      if (k >= 1 && !beaconFired) { beaconFired = true; beacon?.start(); callouts?.show(); routeStart = performance.now() }
     }
     if (fly) {
       const k = Math.min(1, (performance.now() - fly.t0) / 900), e = k * k * (3 - 2 * k)
@@ -258,11 +305,16 @@ export function mountBlackShoresHolo(section) {
       U.uWave.value = t; U.uWaveK.value = waveK * Math.max(0, 1 - t / 2.8)
       if (t > 2.8) { waveT0 = 0; U.uWave.value = -1; U.uWaveK.value = 0 }
     }
+    if (route && routeStart) {
+      const k = Math.min(1, (performance.now() - routeStart) / 3200)
+      route.geo.instanceCount = Math.round(route.total * k * (2 - k))
+      if (k >= 1) routeStart = 0
+    }
     U.uPulse.value *= 0.94
     beacon?.update(performance.now())
     controls.update(dt)
     composer.render()
-    callouts.update(camera)
+    callouts?.update(camera)
   }
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting

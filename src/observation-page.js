@@ -1,4 +1,5 @@
 // 独立访问 observation.html 时的入口
+import './tethys-fonts.css'
 import './page.css'
 import './subshell.js'
 import { mountObservation } from './observation.js'

@@ -44,7 +44,7 @@ export function createSea(U, opts) {
         gl_Position = projectionMatrix * mv;
         float rr = length(position.xz - uCenter);
         // 往外越暗越稀（按种子丢弃），1.3 倍半径处消失
-        float fade = smoothstep(uRadius * 1.3, uRadius * 0.7, rr);
+        float fade = (1.0 - smoothstep(uRadius * 0.7, uRadius * 1.3, rr));
         float edge = fade * step(seed, pow(fade, 0.5));
         vCrest = smoothstep(0.2, 1.0, h);
         float on = smoothstep(-0.02, 0.06, uReveal);
