@@ -31,9 +31,9 @@ export const HOLO_MAPS = {
     boxes: [{ key: 'plaza', min: [262.8, 166, 622.3], max: [667.3, 246, 1038.3] }],
     beats: ['追车起点', '隧道前 · 荒坂拦截', '骇入服务器 · 闸门开启', '亚当重锤现身', '骇入道岔 · 双轨列车', '列车之上 · 重锤导弹', '导弹炸毁桥梁', '急刹下桥 · 钩锁脱险', '双桥崩塌', '楼体倒塌', '导弹再袭', '最后一搏', '抵达摩天楼'], view: { az: -Math.PI / 2, el: 0.3, dist: 5.0, ty: 0.3 } },
   // 阿维纽林（七丘）：浮空城，没有海面和地面浮尘，镜头可以转到城底下（flip）
-  avinulin: { dir: 'holo/avinulin/', label: '阿维纽林', extras: false, flip: true, max: 1800000, sea: false, dust: false, view: { az: 0.4, el: 0.55, dist: 6.3, ty: 0.75 } },
+  avinulin: { dir: 'holo/avinulin/', label: '阿维纽林', extras: false, flip: true, max: 1800000, sea: false, dust: false, view: { az: -Math.PI / 2, el: 1.565, dist: 6.3, ty: 0.75 } },   // 默认正上方俯视
   // 黯原：巨树和树下的台地（含地形），没有海面
-  anyuan: { dir: 'holo/anyuan/', label: '黯原', extras: false, max: 2500000, sea: false, view: { az: 0.5, el: 0.18, dist: 7.6, ty: 1.35 } },
+  anyuan: { dir: 'holo/anyuan/', label: '黯原', extras: false, max: 1600000, sea: false, view: { az: 0.5, el: 0.18, dist: 7.6, ty: 1.35 } },
 }
 
 // 数据下载与 DRACO 解码不占主线程，提前拉；挂载时直接用
@@ -158,6 +158,7 @@ export function mountHolo(section, key) {
 
   let mapRoot = null, minY = 0, maxY = 1, beacon = null, beaconFired = false
   let loaded = false, revealStart = 0, visible = false
+  let grainCount = 0, setGrainCount = null
   async function loadBaked() {
     const [buf, occ, routeData] = await preloadHolo(key)
     const dv = new DataView(buf)
@@ -194,7 +195,11 @@ export function mountHolo(section, key) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
     geo.setAttribute('seed', new THREE.BufferAttribute(seed, 1))
-    const grains = new THREE.Points(geo, grainMaterial(U, { uPix: PIX, uSize: { value: 1.0 }, uGain: { value: 0.42 * Math.min(1, (450000 / n) ** 0.6) }, uUnder: { value: under } }))   // 颗粒越多越密，叠加越亮，按数量压一点
+    const gainAt = (m) => 0.42 * Math.min(1, (450000 / m) ** 0.6)   // 颗粒越多越密，叠加越亮，按数量压一点
+    const uGain = { value: gainAt(n) }
+    setGrainCount = (m) => { geo.setDrawRange(0, m); uGain.value = gainAt(m) }
+    grainCount = n
+    const grains = new THREE.Points(geo, grainMaterial(U, { uPix: PIX, uSize: { value: 1.0 }, uGain, uUnder: { value: under } }))
     grains.frustumCulled = false; grains.renderOrder = 5
     world.add(grains)
     if (sea) world.add(createSea(U, { count: reduced ? 120000 : 300000, center: U.uCenter.value, radius: U.uRadius.value, pix: PIX }))
@@ -326,9 +331,19 @@ export function mountHolo(section, key) {
   // 只在这一屏可见、且没被模块浮层盖住时渲染
   const host = section.closest('main')
   const clock = new THREE.Clock()
+  // 自适应：进场播完后连续 45 帧平均低于约 48 帧/秒，就少画 25% 颗粒（顺序是随机的，减少只会均匀变稀），最低 40 万
+  let slowSum = 0, slowN = 0
+  function adapt(dt) {
+    if (!beaconFired || !setGrainCount || grainCount <= 400000 || dt > 0.1) return
+    slowSum += dt
+    if (++slowN < 45) return
+    if (slowSum / slowN > 1 / 48) { grainCount = Math.max(400000, Math.round(grainCount * 0.75)); setGrainCount(grainCount) }
+    slowSum = slowN = 0
+  }
   function frame() {
-    const dt = Math.min(clock.getDelta(), 0.1)
+    const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.1)
     if (host?.inert) return
+    adapt(rawDt)
     U.uTime.value += dt
     if (mapRoot && !reduced && revealStart) {
       const k = Math.min(1, (performance.now() - revealStart) / 2600)
@@ -370,6 +385,6 @@ export function mountHolo(section, key) {
     } else {
       renderer.setAnimationLoop(null)
     }
-  })
+  }, { rootMargin: '-8px 0px' })   // 相邻两屏贴边也算相交，会在屏幕外白白渲染另一张图：往里收 8px
   io.observe(section)
 }

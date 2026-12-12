@@ -671,6 +671,22 @@ button:focus-visible,
   .module-grid { gap: 1rem; }
   .hero-module h2 { font-size: .92rem; }
   .hero-foot { align-items: flex-end; }
+  /* 手机：文字靠上，立绘铺满下半屏 */
+  .hero-core { align-self: start; margin-top: 5vh; }
+  .hero-emblem { width: min(96vw, 56vh); top: 60%; }   /* 不盖到顶部菜单 */
+  .hero-figure { width: 100%; height: 48vh; }
+  .hero-hint { display: none; }   /* 会压在立绘上 */
+}
+
+/* 中等窗口：立绘缩小、文字右移，互不重叠（左边立绘，右边章节导航） */
+@media (min-width: 861px) and (max-width: 1800px) {
+  .hero-figure { width: 34vw; }
+  .hero-core { left: 4vw; }
+  .hero-title { font-size: clamp(3.4rem, 9.5vw, 10rem); }
+  .hero-en { font-size: clamp(.78rem, 1.4vw, 1.35rem); }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .hero-lead { max-width: 25em; }
 }
 
 /* ---------- 结尾章节 ---------- */
@@ -790,7 +806,10 @@ button:focus-visible,
 
 /* ---------- 移动端：版本章节折叠为单栏 ---------- */
 @media (max-width: 860px) {
-  #timeline { display: none; }
+  /* 章节导航收成右侧一列小花，文字只留给读屏 */
+  #timeline { right: 0; gap: 0; }
+  #timeline::before { right: 14px; }
+  .tl-item { width: 28px; height: 40px; gap: 0; justify-content: center; font-size: 0; }
 
   .chapter { padding: 9vh 7vw; }
   .chapter-inner,
@@ -835,6 +854,9 @@ button:focus-visible,
 }
 
 .chapter-holo { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
+/* 每页之间留白 40vh。留在全息页的上下，不加在结尾页上（结尾页被 ScrollTrigger 固定） */
+.chapter-holo { margin-bottom: 40vh; }
+#hero + .chapter-holo { margin-top: 40vh; }
 /* 泛光合成后画布是不透明黑底：screen 混合让页面背景透出来；上下边缘渐隐 */
 .chapter-holo .holo-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;

@@ -16,35 +16,6 @@ window.scrollTo(0, 0)
 // 章节数据：文案、配色、照片
 const CHAPTERS = [
   {
-    id: 'v30', num: '3.0', ver: '1.0', title: '一切开始的地方',
-    en: 'WHERE IT ALL BEGAN',
-    locale: '今州 · 瑝珑北境边关',
-    cast: ['今汐', '长离', '秧秧'],
-    status: '边关 · 稳定中戒备',
-    metrics: [
-      { k: '今州岁主', v: '角' },
-      { k: '夜归军前线', v: '北落野' },
-      { k: '悲鸣风险', v: '中高', warn: true },
-    ],
-    statusDesc: '今州是瑝珑北境的边陲关隘，自悲鸣之初便是对抗鸣式与残象潮的第一道防线。岁主「角」曾降临乘霄山，以时序之力庇护先民；如今今汐以令尹之身兼任角的共鸣者，夜归军驻守北落野前线。残星会潜入城中，企图唤醒无相燹主、加速悲鸣同化——这道看似太平的防线，始终绷在临界。',
-    keeper: '数据显示瑝珑稳定。可「稳定」从不让我安心——只要有一丝异样，我都会替你揪着心。今州的灯仍亮着，我便把每一次细微的波动都记下。你不在的时候，替你守着这片土地，是我愿意做的事。',
-    bg: '#0b0e2a', accent: '#8b9aff', photo: 'photos/3-0.jpg',
-  },
-  {
-    id: 'v31', num: '3.1', ver: '2.0', title: '狂欢之下的暗涌',
-    en: 'BENEATH THE CARNIVAL',
-    locale: '拉古那 · 黎那汐塔',
-    cast: ['卡提希娅', '菲比', '珂莱塔'],
-    status: '稳定',
-    metrics: [
-      { k: '潮汐律动', v: '平稳' },
-      { k: '悲鸣风险', v: '低' },
-    ],
-    statusDesc: '拉古那是黎那汐塔最大的城邦，一座以信仰、声骸与潮汐维系秩序的海上港城。水道纵横，假面、歌剧与狂欢昼夜不息；人们将公共声骸视作岁主英白拉多的赐福，习以为常。可在这份繁盛与秩序之下，黑潮的阴影从未真正退去。',
-    keeper: '拉古那人习惯与声骸同行，把便利称为赐福，把规则称为神意。本终端无法判定，这究竟是安定，还是另一种形式的束缚——狂欢越是喧闹，水面之下的安静，就越值得有人去听。<br/><br/>外来植株生长稳定。<br/>与黑海岸环境匹配度不符。<br/>观测频率上调。',
-    bg: '#201810', accent: '#edc77d', photo: 'photos/3-1.jpg', bigFig: true,
-  },
-  {
     id: 'v32', num: '3.2', ver: '2.4', title: '月光预见之地', holo: 'avinulin',
     en: 'FORESEEN BY MOONLIGHT',
     locale: '七丘 · 黎那汐塔',
@@ -58,37 +29,6 @@ const CHAPTERS = [
     statusDesc: '七丘是黎那汐塔的城邦之一，把古罗马的圆拱、柱式与狮鹫，解构重组成一座现代之城。这里也是月光预见之地——人们依月相推演命运，将被预见的未来，奉为既定的轨迹。可实测读数正与预言悄然分岔：那条被月光照亮的轨道，开始偏移。',
     keeper: '七丘依月相推演命运，把被预见的轨迹，当作既定的未来。这种信任我并不陌生——我自己，也是一台推演的造物。<br/><br/>预言基准：完好。<br/>实测轨迹：持续偏离。',
     bg: '#0c1828', accent: '#88c6ec', photo: 'photos/3-2.jpg', credit: '画 @Joezunzun',
-  },
-  {
-    id: 'v33', num: '3.3', ver: '3.0', title: '我们生而眺望',
-    en: 'WE WERE BORN TO GAZE',
-    locale: '拉海洛 · 罗伊冰原之下',
-    cast: ['琳奈', '莫宁', '洛瑟菈'],
-    status: '后危机 · 文明重组',
-    metrics: [
-      { k: '炉芯核心', v: '人造 · 已装入隧者' },
-      { k: '人工星空', v: '大气拟造阵列' },
-      { k: '主理', v: '深空联合 · 星炬学院' },
-      { k: '异常备注', v: '隧者离去', warn: true },
-    ],
-    statusDesc: '拉海洛是罗伊冰原之下的地下学园都市，索拉里斯新极点之下的文明核心。头顶的星空由大气拟造阵列点亮；深空联合在此办起星炬学院，罗伊族世代守着日灵与归源的古老传统。终局之后，隧者与阿列夫一相继离去，灭世危机暂退——可学院该如何在失去隧者的明天里继续存在，成了新的难题。',
-    keeper: '这里的人住在冰原之下，头顶的星空是人造的，连脚下那颗太阳——炉芯——也是人造的核心，如今已被装上沉睡的隧者。可即便如此，他们依然把自己唤作眺望者。',
-    bg: '#0b1320', accent: '#86bcd8', photo: 'photos/3-3.jpg', credit: '画 @Patanda',
-  },
-  {
-    id: 'v34', num: '3.4', ver: '3.1', title: '风雪掩埋的故土',
-    en: 'THE SNOWBOUND HOMELAND',
-    locale: '罗伊冰原 · 冰原地表',
-    cast: ['爱弥斯', '西格莉卡', '莫宁'],
-    status: '极寒前线',
-    metrics: [
-      { k: '地表环境', v: '风雪 · 频率不稳' },
-      { k: '跨层交通', v: '联运椎骨' },
-      { k: '通行装备', v: '拉贝尔磁带 · 必携' },
-    ],
-    statusDesc: '冰原地表是拉海洛之上的罗伊冰原地表，也曾是罗伊人世代游牧的寒带峡湾故土——直到第一次悲鸣引发地磁极变，它才被冻成隔开地下文明与外界的极寒边境。如今这里是浮出地表的监测前线：联运椎骨连通上下，海维夏在地表盯着炉芯，虚质磁暴之下，唯有带上拉贝尔磁带方能前行。拉海洛的危机，在这里第一次露出地表。',
-    keeper: '冰原地表是这趟航程里风雪最大的一段——也是罗伊人失落的故土。漂泊者一路追索到这片地表，在隧者与炉芯核心的尽头，与养女爱弥斯，完成了那场跨越十年的告别。',
-    bg: '#22101a', accent: '#e59abb', photo: 'photos/3-4-farewell.jpg', figFull: true,
   },
   {
     id: 'anyuan', num: 'anyuan', ver: '3.3', title: '恒黯之下的封印', holo: 'anyuan',
@@ -126,11 +66,7 @@ const ENDING = {
 }
 
 const REGION_LABELS = {
-  '3.0': '瑝珑',
-  '3.1': '拉古那',
   '3.2': '阿维纽林',
-  '3.3': '拉海洛',
-  '3.4': '冰原地表',
   cyberpunk: '赛博朋克-边缘幻梦',
   anyuan: '黯原',
 }
@@ -168,7 +104,7 @@ app.innerHTML = `
         <p class="hero-eyebrow">黑海岸 · 泰提斯</p>
         <h1 class="hero-title">欢迎回家</h1>
         <p class="hero-en" aria-hidden="true">WE&nbsp;WERE&nbsp;BORN&nbsp;TO&nbsp;GAZE</p>
-        <p class="hero-lead">泰提斯已完成这段航程的全部推演。<br/>Ver 1.0 — ${LATEST_VERSION}，这一路皆已归档于地底星空，愿你旅途愉快。</p>
+        <p class="hero-lead">泰提斯已完成这段航程的全部推演。<br/>Ver 1.0 — ${LATEST_VERSION}，这一路皆已归档于地底星空，<span style="display:inline-block">愿你旅途愉快。</span></p>
       </div>
 
       <footer class="hero-foot">
@@ -226,7 +162,7 @@ app.innerHTML = `
 `
 
 // 全息地图（黑海岸、阿维纽林、黯原、夜之城）：无 WebGL2 或自动化测试浏览器里不挂载。
-// 黑海岸进入首页就在后台下载数据，首屏动画播完趁空闲组装；夜之城离屏幕还有两屏时才开始下载。
+// 黑海岸进入首页就在后台下载数据，首屏动画播完趁空闲组装；其余几张是相邻的整屏，滑到前一屏才开始下载（不然一进站就全下）。
 // 组装（解析颗粒）要占主线程，所以开始往下滑到那一屏时立刻做
 const HOLO_SECTIONS = [
   { id: 'black-shores', key: 'black-shores', eager: true },
@@ -254,7 +190,7 @@ function armHolo() {
     }
     const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) mount() }, { rootMargin: '0px 0px -2px 0px' })  // 贴边也算相交，留 2px 才是真的开始往下滑
     io.observe(section)
-    const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) preload() }, { rootMargin: '200% 0px 200% 0px' })
+    const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) preload() }, { rootMargin: '90% 0px' })
     if (eager) {
       preload()
       setTimeout(() => (window.requestIdleCallback || setTimeout)(mount), 2200)
@@ -270,11 +206,7 @@ const navSections = [...document.querySelectorAll('[data-nav]')]
 const NAV_LABELS = {
   hero: '欢迎回家',
   'black-shores': '黑海岸',
-  '3.0': '瑝珑',
-  '3.1': '拉古那',
   '3.2': '阿维纽林',
-  '3.3': '拉海洛',
-  '3.4': '冰原地表',
   cyberpunk: '赛博朋克-边缘幻梦',
   anyuan: '黯原',
   end: '旅途愉快',
@@ -546,9 +478,9 @@ CHAPTERS.forEach((c) => {
       .add(() => { dataRain.destroy(); loader.remove(); warp.remove() })
       .to(heroChars, { opacity: 1, y: 0, duration: .9, stagger: 0.07, ease: 'power3.out' }, '>-0.25')
       .fromTo('.hero-figure', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 1.2, ease: 'power2.out' }, '<')
-      .to('.hero-eyebrow', { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, 0.1)
-      .to('.hero-en', { opacity: 1, y: 0, duration: .8, ease: 'power2.out' }, '>-0.2')
-      .to('.hero-lead', { opacity: 1, y: 0, duration: .9, ease: 'power2.out' }, '<+0.15')
+      .to('.hero-eyebrow', { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, '<+0.35')   // 开场退掉后才依次出现：标题 → 小标题 → 通用语 → 正文 → 导航
+      .to('.hero-en', { opacity: 1, y: 0, duration: .8, ease: 'power2.out' }, '<+0.25')
+      .to('.hero-lead', { opacity: 1, y: 0, duration: .9, ease: 'power2.out' }, '<+0.25')
       .add(() => {
         document.querySelectorAll('.hero-module').forEach((module, i) => {
           setTimeout(() => module.classList.add('is-online'), i * 140)
